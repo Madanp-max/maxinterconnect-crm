@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Max Interconnect — Sales Enquiries & Quotation Tracker</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #0f4c81;
+    --primary-hover: #0a365c;
+    --accent: #0284c7;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --info: #2563eb;
+    --info-bg: #dbeafe;
+    --purple: #7c3aed;
+    --purple-bg: #ede9fe;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  /* Header */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: #fff; color: var(--primary);
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .brand p { font-size: 12px; color: #cbd5e1; }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.14);
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; }
+  .dot.connected { background: #4ade80; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 7px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease; text-decoration: none;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-light { background: #fff; color: var(--primary); border-color: #cbd5e1; }
+  .btn-light:hover { background: #f8fafc; }
+  .btn-outline-white { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.28); }
+  .btn-outline-white:hover { background: rgba(255,255,255,0.22); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Container & KPIs */
+  .container { max-width: 1340px; margin: 0 auto; padding: 20px 24px 48px; }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-value { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--text); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* Funnel bar */
+  .funnel-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .funnel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+  .funnel-bar { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: #e2e8f0; gap: 2px; }
+  .funnel-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* Tabs & Toolbar */
+  .tabs-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; border-bottom: 2px solid var(--border); margin-bottom: 16px; padding-bottom: 10px;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center;
+  }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="number"], select, textarea {
+    padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px;
+    font-size: 13px; font-family: inherit; background: #fff; color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(2,132,199,0.12); }
+  .search-input { min-width: 240px; flex: 1; max-width: 340px; }
+
+  /* Tables */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow-x: auto; box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th {
+    background: #f8fafc; color: var(--muted); font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 12px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .b-new { background: var(--info-bg); color: var(--info); }
+  .b-contacted { background: var(--purple-bg); color: var(--purple); }
+  .b-quoted, .b-sent { background: var(--warning-bg); color: var(--warning); }
+  .b-won, .b-accepted { background: var(--success-bg); color: var(--success); }
+  .b-lost, .b-rejected, .b-expired { background: var(--danger-bg); color: var(--danger); }
+  .b-draft { background: #e2e8f0; color: #475569; }
+  .prio-high { color: var(--danger); font-weight: 700; }
+  .prio-med { color: var(--warning); font-weight: 600; }
+  .prio-low { color: var(--muted); }
+  .actions-cell { display: flex; gap: 6px; flex-wrap: nowrap; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 12px; width: 100%; max-width: 720px;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+  }
+  .modal-lg { max-width: 880px; }
+  .modal-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header h3 { font-size: 17px; font-weight: 700; }
+  .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+  .modal-body { padding: 20px; }
+  .modal-footer {
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
+
+  /* Line items editor */
+  .items-table th, .items-table td { padding: 8px; font-size: 13px; }
+  .items-table input { width: 100%; }
+  .totals-box {
+    margin-top: 14px; margin-left: auto; max-width: 320px;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  }
+  .totals-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+  .totals-row.grand { border-top: 1px solid #cbd5e1; margin-top: 6px; padding-top: 8px; font-weight: 700; font-size: 15px; color: var(--primary); }
+
+  /* Quote Print Document */
+  .quote-doc { padding: 10px; color: #0f172a; }
+  .quote-doc-head { display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 18px; }
+  .quote-doc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+  .info-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+    padding: 11px 18px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    box-shadow: 0 10px 15px rgba(0,0,0,0.2); z-index: 2000;
+    opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    body * { visibility: hidden; }
+    #printArea, #printArea * { visibility: visible; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">MI</div>
+    <div>
+      <h1 id="headerCompanyName">Max Interconnect</h1>
+      <p id="headerCompanyTagline">Sales Enquiries &amp; Quotation Tracker &bull; Google Drive Backend</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="sync-pill" id="syncStatusPill">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncStatusText">Local Sandbox Mode</span>
+    </div>
+    <button class="btn btn-outline-white btn-sm" onclick="openDriveModal()">Google Drive Sync</button>
+    <button class="btn btn-outline-white btn-sm" onclick="openProfileModal()">Company Profile</button>
+    <button class="btn btn-light btn-sm" onclick="exportBackupJSON()">Backup JSON</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- KPI Strip -->
+  <section class="kpi-grid" id="kpiGrid"></section>
+
+  <!-- Funnel Distribution -->
+  <section class="funnel-card">
+    <div class="funnel-header">
+      <span>Enquiry Pipeline Distribution</span>
+      <span id="funnelSummaryText" style="color:var(--muted);font-weight:500;"></span>
+    </div>
+    <div class="funnel-bar" id="funnelBar"></div>
+    <div class="funnel-legend" id="funnelLegend"></div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-bar">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabEnquiriesBtn" onclick="switchTab('enquiries')">Sales Enquiries (<span id="countEnquiries">0</span>)</button>
+      <button class="tab-btn" id="tabQuotationsBtn" onclick="switchTab('quotations')">Quotations (<span id="countQuotations">0</span>)</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-light btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
+      <button class="btn btn-primary" id="primaryNewBtn" onclick="openEnquiryModal()">+ New Enquiry</button>
+    </div>
+  </div>
+
+  <!-- Enquiries View -->
+  <section id="enquiriesSection">
+    <div class="toolbar">
+      <input type="text" class="search-input" id="enqSearch" placeholder="Search ID, client, company, product..." oninput="renderEnquiries()">
+      <select id="enqStatusFilter" onchange="renderEnquiries()">
+        <option value="ALL">All Statuses</option>
+        <option value="New">New</option>
+        <option value="Contacted">Contacted</option>
+        <option value="Quoted">Quoted</option>
+        <option value="Won">Won</option>
+        <option value="Lost">Lost</option>
+      </select>
+      <select id="enqSourceFilter" onchange="renderEnquiries()">
+        <option value="ALL">All Sources</option>
+        <option value="Website">Website</option>
+        <option value="Email">Email</option>
+        <option value="Phone">Phone</option>
+        <option value="Referral">Referral</option>
+        <option value="Trade Show">Trade Show</option>
+      </select>
+      <select id="enqPriorityFilter" onchange="renderEnquiries()">
+        <option value="ALL">All Priorities</option>
+        <option value="High">High Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="Low">Low Priority</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Enquiry ID</th>
+            <th>Date</th>
+            <th>Client / Company</th>
+            <th>Requirement</th>
+            <th>Est. Value</th>
+            <th>Source</th>
+            <th>Priority</th>
+            <th>Follow-Up</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="enquiriesTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Quotations View -->
+  <section id="quotationsSection" style="display:none;">
+    <div class="toolbar">
+      <input type="text" class="search-input" id="qtSearch" placeholder="Search quote #, enquiry ID, client..." oninput="renderQuotations()">
+      <select id="qtStatusFilter" onchange="renderQuotations()">
+        <option value="ALL">All Quote Statuses</option>
+        <option value="Draft">Draft</option>
+        <option value="Sent">Sent</option>
+        <option value="Accepted">Accepted</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Expired">Expired</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Quote #</th>
+            <th>Linked Enquiry</th>
+            <th>Client / Company</th>
+            <th>Issue Date</th>
+            <th>Valid Until</th>
+            <th>Items</th>
+            <th>Grand Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="quotationsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Enquiry Modal -->
+<div class="modal-backdrop" id="enquiryModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="enqModalTitle">New Sales Enquiry</h3>
+      <button class="close-btn" onclick="closeModal('enquiryModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="enqEditId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Client Contact Name *</label>
+          <input type="text" id="enqClientName" placeholder="e.g. Rajesh Nair">
+        </div>
+        <div class="form-group">
+          <label>Company Name *</label>
+          <input type="text" id="enqCompany" placeholder="e.g. AeroTech Systems Pvt Ltd">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="enqEmail" placeholder="client@company.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="enqPhone" placeholder="+91 98765 43210">
+        </div>
+        <div class="form-group">
+          <label>Lead Source</label>
+          <select id="enqSource">
+            <option>Website</option>
+            <option>Email</option>
+            <option>Phone</option>
+            <option>Referral</option>
+            <option>Trade Show</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="enqPriority">
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estimated Value ($)</label>
+          <input type="number" id="enqEstValue" min="0" step="0.01" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>Next Follow-Up Date</label>
+          <input type="date" id="enqFollowUp">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="enqStatus">
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Quoted</option>
+            <option>Won</option>
+            <option>Lost</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Product / Cable Assembly Requirement *</label>
+          <textarea id="enqRequirement" rows="3" placeholder="Specify connector type, harness length, quantities, technical specs..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" onclick="closeModal('enquiryModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEnquiry()">Save Enquiry</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quotation Modal -->
+<div class="modal-backdrop" id="quotationModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="qtModalTitle">Create Quotation</h3>
+      <button class="close-btn" onclick="closeModal('quotationModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="qtEditId">
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>Linked Enquiry ID</label>
+          <select id="qtEnquiryId" onchange="prefillFromEnquirySelect()"></select>
+        </div>
+        <div class="form-group">
+          <label>Client Contact Name *</label>
+          <input type="text" id="qtClientName">
+        </div>
+        <div class="form-group">
+          <label>Company Name *</label>
+          <input type="text" id="qtCompany">
+        </div>
+        <div class="form-group">
+          <label>Client Email</label>
+          <input type="email" id="qtEmail">
+        </div>
+        <div class="form-group">
+          <label>Issue Date</label>
+          <input type="date" id="qtIssueDate">
+        </div>
+        <div class="form-group">
+          <label>Valid Until</label>
+          <input type="date" id="qtValidUntil">
+        </div>
+        <div class="form-group">
+          <label>Quote Status</label>
+          <select id="qtStatus">
+            <option>Draft</option>
+            <option>Sent</option>
+            <option>Accepted</option>
+            <option>Rejected</option>
+            <option>Expired</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:13px;">Line Items</strong>
+        <button class="btn btn-light btn-sm" onclick="addQuoteLineRow()">+ Add Line Item</button>
+      </div>
+      <div class="table-card">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th style="width:45%;">Item / Part Description</th>
+              <th style="width:15%;">Qty</th>
+              <th style="width:20%;">Unit Price ($)</th>
+              <th style="width:15%;">Line Total</th>
+              <th style="width:5%;"></th>
+            </tr>
+          </thead>
+          <tbody id="qtItemsTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="form-grid" style="margin-top:14px;align-items:start;">
+        <div class="form-group">
+          <label>Terms &amp; Notes</label>
+          <textarea id="qtNotes" rows="4" placeholder="Payment terms, lead time, shipping, warranty..."></textarea>
+        </div>
+        <div class="totals-box">
+          <div class="totals-row">
+            <span>Subtotal:</span>
+            <strong id="qtSubtotalDisplay">$0.00</strong>
+          </div>
+          <div class="totals-row">
+            <span>Discount ($):</span>
+            <input type="number" id="qtDiscount" value="0" min="0" step="0.01" style="width:95px;text-align:right;" oninput="recalcQuoteTotals()">
+          </div>
+          <div class="totals-row">
+            <span>Tax / GST (%):</span>
+            <input type="number" id="qtTaxRate" value="18" min="0" max="100" step="0.1" style="width:95px;text-align:right;" oninput="recalcQuoteTotals()">
+          </div>
+          <div class="totals-row">
+            <span>Tax Amount:</span>
+            <span id="qtTaxAmountDisplay">$0.00</span>
+          </div>
+          <div class="totals-row grand">
+            <span>Grand Total:</span>
+            <span id="qtGrandTotalDisplay">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" onclick="closeModal('quotationModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuotation()">Save Quotation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quote Preview / Print Modal -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal modal-lg">
+    <div class="modal-header no-print">
+      <h3>Quotation Document Preview</h3>
+      <button class="close-btn" onclick="closeModal('previewModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="printArea"></div>
+    <div class="modal-footer no-print">
+      <button class="btn btn-light" onclick="copyQuoteEmail()">Copy for Email</button>
+      <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn btn-light" onclick="closeModal('previewModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Drive Backend Modal -->
+<div class="modal-backdrop" id="driveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Google Drive Backend Connection</h3>
+      <button class="close-btn" onclick="closeModal('driveModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);margin-bottom:14px;">
+        Connect your Google Account using the <code>drive.file</code> scope. All enquiries, quotations, and company settings will automatically save to:<br>
+        <strong>Max Interconnect - Sales &amp; Quotation Tracker / max_interconnect_sales_quotations.json</strong>
+      </p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Google Cloud OAuth 2.0 Web Client ID</label>
+          <input type="text" id="gdriveClientId" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com">
+          <small style="color:var(--muted);">Create an OAuth Web Client ID in Google Cloud Console with Drive API enabled and add your app origin to Authorized JavaScript origins.</small>
+        </div>
+        <div class="form-group full">
+          <label>Or Paste OAuth Access Token Directly (Quick Connect)</label>
+          <input type="text" id="gdriveManualToken" placeholder="ya29.a0AfH6SM...">
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:13px;">
+        <div><strong>Status:</strong> <span id="driveModalStatus">Not connected (saving locally)</span></div>
+        <div id="driveFileInfo" style="color:var(--muted);margin-top:4px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" onclick="pullFromDrive()" id="pullDriveBtn" disabled>Pull from Drive</button>
+      <button class="btn btn-light" onclick="syncToDrive(true)" id="pushDriveBtn" disabled>Sync Now</button>
+      <button class="btn btn-primary" onclick="connectGoogleDrive()">Connect &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<!-- Company Profile Modal -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Company Profile Settings</h3>
+      <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="profName">
+        </div>
+        <div class="form-group">
+          <label>Tagline / Subtitle</label>
+          <input type="text" id="profTagline">
+        </div>
+        <div class="form-group">
+          <label>Sales Email</label>
+          <input type="email" id="profEmail">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="profPhone">
+        </div>
+        <div class="form-group">
+          <label>Tax ID / GSTIN</label>
+          <input type="text" id="profTaxId">
+        </div>
+        <div class="form-group full">
+          <label>Office / Factory Address</label>
+          <textarea id="profAddress" rows="2"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" onclick="closeModal('profileModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'max_interconnect_crm_v1';
+  const DRIVE_FOLDER_NAME = 'Max Interconnect - Sales & Quotation Tracker';
+  const DRIVE_FILE_NAME = 'max_interconnect_sales_quotations.json';
+
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const addDaysISO = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  let state = {
+    company: {
+      name: 'Max Interconnect',
+      tagline: 'Precision Cable Assemblies, RF & Industrial Interconnect Solutions',
+      email: 'sales@maxinterconnect.com',
+      phone: '+91 80 4123 8890',
+      taxId: '29AABCM4821K1Z5',
+      address: 'Plot 42, Peenya Industrial Area Phase II, Bengaluru, Karnataka 560058'
+    },
+    enquiries: [
+      {
+        id: 'ENQ-1001',
+        date: addDaysISO(-5),
+        clientName: 'Vikramaditya Rao',
+        company: 'VoltEdge Mobility Ltd',
+        email: 'v.rao@voltedge.in',
+        phone: '+91 98450 11223',
+        source: 'Website',
+        priority: 'High',
+        estValue: 18500,
+        followUp: todayISO(),
+        status: 'Quoted',
+        requirement: '250 sets of High-Voltage EV Battery Busbar & Shielded HV Harness (IP67 rated)'
+      },
+      {
+        id: 'ENQ-1002',
+        date: addDaysISO(-3),
+        clientName: 'Ananya Deshmukh',
+        company: 'SkyWave Radar Systems',
+        email: 'ananya@skywaveradar.com',
+        phone: '+91 98201 44556',
+        source: 'Referral',
+        priority: 'High',
+        estValue: 12400,
+        followUp: addDaysISO(1),
+        status: 'Contacted',
+        requirement: 'Low-loss SMA & N-Type RF Coaxial Cable Assemblies (DC to 18 GHz), 120 pcs'
+      },
+      {
+        id: 'ENQ-1003',
+        date: addDaysISO(-1),
+        clientName: 'Karthik Subramanian',
+        company: 'Kinetix Robotics Pvt Ltd',
+        email: 'karthik@kinetixrobo.io',
+        phone: '+91 99001 77889',
+        source: 'Trade Show',
+        priority: 'Medium',
+        estValue: 6800,
+        followUp: addDaysISO(3),
+        status: 'New',
+        requirement: 'High-flex drag-chain M12 sensor & servo encoder harnesses for 6-axis cobots'
+      },
+      {
+        id: 'ENQ-1004',
+        date: addDaysISO(-10),
+        clientName: 'Meera Krishnan',
+        company: 'MedPulse Diagnostics',
+        email: 'm.krishnan@medpulse.org',
+        phone: '+91 97411 33445',
+        source: 'Email',
+        priority: 'Medium',
+        estValue: 9200,
+        followUp: addDaysISO(-1),
+        status: 'Won',
+        requirement: 'Custom overmolded medical patient-monitor trunk cables (biocompatible TPU)'
+      }
+    ],
+    quotations: [
+      {
+        id: 'QT-2026-001',
+        enquiryId: 'ENQ-1001',
+        clientName: 'Vikramaditya Rao',
+        company: 'VoltEdge Mobility Ltd',
+        email: 'v.rao@voltedge.in',
+        issueDate: addDaysISO(-4),
+        validUntil: addDaysISO(26),
+        status: 'Sent',
+        discount: 500,
+        taxRate: 18,
+        notes: 'Lead time: 3-4 weeks from PO approval. 50% advance, 50% prior to dispatch. EXW Bengaluru.',
+        items: [
+          { desc: 'HV Shielded Orange Cable Harness 35 sq.mm w/ HVIL Connector', qty: 250, unitPrice: 58 },
+          { desc: 'Custom Tin-Plated Copper Laminated Busbar Set', qty: 250, unitPrice: 18 }
+        ]
+      },
+      {
+        id: 'QT-2026-002',
+        enquiryId: 'ENQ-1004',
+        clientName: 'Meera Krishnan',
+        company: 'MedPulse Diagnostics',
+        email: 'm.krishnan@medpulse.org',
+        issueDate: addDaysISO(-8),
+        validUntil: addDaysISO(22),
+        status: 'Accepted',
+        discount: 0,
+        taxRate: 18,
+        notes: 'ISO 13485 compliant lot traceability certificates included with shipment.',
+        items: [
+          { desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', qty: 200, unitPrice: 46 }
+        ]
+      }
+    ]
+  };
+
+  let driveConfig = {
+    clientId: localStorage.getItem('mi_gdrive_client_id') || '',
+    accessToken: '',
+    fileId: localStorage.getItem('mi_gdrive_file_id') || '',
+    lastSynced: ''
+  };
+
+  let activeTab = 'enquiries';
+  let previewQuoteObj = null;
+
+  function loadLocalState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.enquiries && parsed.quotations) {
+          state = parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Failed to read local storage', e);
+    }
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error('Failed to save locally', e);
+    }
+    refreshAllUI();
+    if (driveConfig.accessToken) {
+      syncToDrive(false);
+    }
+  }
+
+  function fmtMoney(num) {
+    return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcQuoteFinancials(q) {
+    const subtotal = (q.items || []).reduce((sum, it) => sum + (Number(it.qty || 0) * Number(it.unitPrice || 0)), 0);
+    const discount = Number(q.discount || 0);
+    const taxable = Math.max(0, subtotal - discount);
+    const taxRate = Number(q.taxRate || 0);
+    const taxAmount = taxable * (taxRate / 100);
+    const grandTotal = taxable + taxAmount;
+    return { subtotal, discount, taxRate, taxAmount, grandTotal };
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  function refreshAllUI() {
+    document.getElementById('headerCompanyName').textContent = state.company.name || 'Max Interconnect';
+    document.getElementById('headerCompanyTagline').textContent = (state.company.tagline || 'Sales Enquiries & Quotation Tracker') + ' • Google Drive Backend';
+    document.getElementById('countEnquiries').textContent = state.enquiries.length;
+    document.getElementById('countQuotations').textContent = state.quotations.length;
+    renderKPIs();
+    renderFunnel();
+    renderEnquiries();
+    renderQuotations();
+  }
+
+  function renderKPIs() {
+    const totalEnq = state.enquiries.length;
+    const activeQuotes = state.quotations.filter(q => q.status === 'Draft' || q.status === 'Sent').length;
+    const pipelineVal = state.quotations
+      .filter(q => q.status === 'Draft' || q.status === 'Sent')
+      .reduce((s, q) => s + calcQuoteFinancials(q).grandTotal, 0);
+    const wonVal = state.quotations
+      .filter(q => q.status === 'Accepted')
+      .reduce((s, q) => s + calcQuoteFinancials(q).grandTotal, 0);
+    const wonEnqCount = state.enquiries.filter(e => e.status === 'Won').length;
+    const convRate = totalEnq ? ((wonEnqCount / totalEnq) * 100).toFixed(1) : '0.0';
+    const today = todayISO();
+    const dueCount = state.enquiries.filter(e => e.followUp && e.followUp <= today && e.status !== 'Won' && e.status !== 'Lost').length;
+
+    const cards = [
+      { label: 'Total Enquiries', value: totalEnq, sub: `${state.enquiries.filter(e => e.status === 'New').length} new awaiting review` },
+      { label: 'Active Quotations', value: activeQuotes, sub: `${state.quotations.length} total quotes issued` },
+      { label: 'Open Pipeline Value', value: fmtMoney(pipelineVal), sub: 'Draft & Sent quotations (incl. tax)' },
+      { label: 'Won Revenue', value: fmtMoney(wonVal), sub: `${state.quotations.filter(q => q.status === 'Accepted').length} accepted quotations` },
+      { label: 'Win Conversion', value: convRate + '%', sub: `${wonEnqCount} of ${totalEnq} enquiries won` },
+      { label: 'Follow-Ups Due', value: dueCount, sub: 'Today or overdue actions' }
+    ];
+
+    document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+      <div class="kpi-card">
+        <div class="kpi-label">${c.label}</div>
+        <div class="kpi-value">${c.value}</div>
+        <div class="kpi-sub">${c.sub}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderFunnel() {
+    const statuses = [
+      { key: 'New', color: '#2563eb' },
+      { key: 'Contacted', color: '#7c3aed' },
+      { key: 'Quoted', color: '#d97706' },
+      { key: 'Won', color: '#16a34a' },
+      { key: 'Lost', color: '#dc2626' }
+    ];
+    const total = state.enquiries.length || 1;
+    document.getElementById('funnelSummaryText').textContent = `${state.enquiries.length} Total Enquiries`;
+    document.getElementById('funnelBar').innerHTML = statuses.map(s => {
+      const count = state.enquiries.filter(e => e.status === s.key).length;
+      const pct = (count / total) * 100;
+      return pct > 0 ? `<div style="width:${pct}%;background:${s.color};" title="${s.key}: ${count}"></div>` : '';
+    }).join('');
+
+    document.getElementById('funnelLegend').innerHTML = statuses.map(s => {
+      const count = state.enquiries.filter(e => e.status === s.key).length;
+      return `<span class="legend-item"><span class="legend-swatch" style="background:${s.color};"></span>${s.key}: <strong>${count}</strong></span>`;
+    }).join('');
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.getElementById('tabEnquiriesBtn').classList.toggle('active', tab === 'enquiries');
+    document.getElementById('tabQuotationsBtn').classList.toggle('active', tab === 'quotations');
+    document.getElementById('enquiriesSection').style.display = tab === 'enquiries' ? 'block' : 'none';
+    document.getElementById('quotationsSection').style.display = tab === 'quotations' ? 'block' : 'none';
+    const primaryBtn = document.getElementById('primaryNewBtn');
+    if (tab === 'enquiries') {
+      primaryBtn.textContent = '+ New Enquiry';
+      primaryBtn.onclick = () => openEnquiryModal();
+    } else {
+      primaryBtn.textContent = '+ New Quotation';
+      primaryBtn.onclick = () => openQuotationModal();
+    }
+  }
+
+  function renderEnquiries() {
+    const q = document.getElementById('enqSearch').value.trim().toLowerCase();
+    const st = document.getElementById('enqStatusFilter').value;
+    const src = document.getElementById('enqSourceFilter').value;
+    const pr = document.getElementById('enqPriorityFilter').value;
+
+    const filtered = state.enquiries.filter(e => {
+      if (st !== 'ALL' && e.status !== st) return false;
+      if (src !== 'ALL' && e.source !== src) return false;
+      if (pr !== 'ALL' && e.priority !== pr) return false;
+      if (q) {
+        const hay = `${e.id} ${e.clientName} ${e.company} ${e.requirement} ${e.email}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('enquiriesTbody');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:28px;">No matching enquiries found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(e => {
+      const badgeCls = 'b-' + e.status.toLowerCase();
+      const prioCls = e.priority === 'High' ? 'prio-high' : (e.priority === 'Medium' ? 'prio-med' : 'prio-low');
+      const isOverdue = e.followUp && e.followUp < todayISO() && e.status !== 'Won' && e.status !== 'Lost';
+      return `
+        <tr>
+          <td><strong>${esc(e.id)}</strong></td>
+          <td style="white-space:nowrap;">${esc(e.date)}</td>
+          <td>
+            <div style="font-weight:600;">${esc(e.company)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(e.clientName)}</div>
+          </td>
+          <td style="max-width:260px;">${esc(e.requirement)}</td>
+          <td style="white-space:nowrap;font-weight:600;">${fmtMoney(e.estValue)}</td>
+          <td>${esc(e.source)}</td>
+          <td><span class="${prioCls}">${esc(e.priority)}</span></td>
+          <td style="white-space:nowrap;${isOverdue ? 'color:var(--danger);font-weight:700;' : ''}">${esc(e.followUp || '-')}</td>
+          <td><span class="badge ${badgeCls}">${esc(e.status)}</span></td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-success btn-sm" onclick="convertEnquiryToQuote('${esc(e.id)}')" title="Generate Quotation">Quote</button>
+              <button class="btn btn-light btn-sm" onclick="openEnquiryModal('${esc(e.id)}')">Edit</button>
+              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteEnquiry('${esc(e.id)}')">Del</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderQuotations() {
+    const q = document.getElementById('qtSearch').value.trim().toLowerCase();
+    const st = document.getElementById('qtStatusFilter').value;
+
+    const filtered = state.quotations.filter(qt => {
+      if (st !== 'ALL' && qt.status !== st) return false;
+      if (q) {
+        const hay = `${qt.id} ${qt.enquiryId || ''} ${qt.clientName} ${qt.company}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('quotationsTbody');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">No quotations found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(qt => {
+      const fin = calcQuoteFinancials(qt);
+      const badgeCls = 'b-' + qt.status.toLowerCase();
+      return `
+        <tr>
+          <td><strong>${esc(qt.id)}</strong></td>
+          <td>${qt.enquiryId ? `<span class="badge b-draft">${esc(qt.enquiryId)}</span>` : '-'}</td>
+          <td>
+            <div style="font-weight:600;">${esc(qt.company)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(qt.clientName)}</div>
+          </td>
+          <td style="white-space:nowrap;">${esc(qt.issueDate)}</td>
+          <td style="white-space:nowrap;">${esc(qt.validUntil)}</td>
+          <td>${(qt.items || []).length} item(s)</td>
+          <td style="white-space:nowrap;font-weight:700;color:var(--primary);">${fmtMoney(fin.grandTotal)}</td>
+          <td><span class="badge ${badgeCls}">${esc(qt.status)}</span></td>
+          <td>
+            <div class="actions-cell">
+              <button class="btn btn-primary btn-sm" onclick="openQuotePreview('${esc(qt.id)}')">Preview / PDF</button>
+              <button class="btn btn-light btn-sm" onclick="openQuotationModal('${esc(qt.id)}')">Edit</button>
+              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteQuotation('${esc(qt.id)}')">Del</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* Enquiry CRUD */
+  function openEnquiryModal(editId = '') {
+    document.getElementById('enqEditId').value = editId;
+    if (editId) {
+      const e = state.enquiries.find(x => x.id === editId);
+      if (!e) return;
+      document.getElementById('enqModalTitle').textContent = `Edit Enquiry (${e.id})`;
+      document.getElementById('enqClientName').value = e.clientName;
+      document.getElementById('enqCompany').value = e.company;
+      document.getElementById('enqEmail').value = e.email || '';
+      document.getElementById('enqPhone').value = e.phone || '';
+      document.getElementById('enqSource').value = e.source || 'Website';
+      document.getElementById('enqPriority').value = e.priority || 'Medium';
+      document.getElementById('enqEstValue').value = e.estValue || 0;
+      document.getElementById('enqFollowUp').value = e.followUp || '';
+      document.getElementById('enqStatus').value = e.status || 'New';
+      document.getElementById('enqRequirement').value = e.requirement || '';
+    } else {
+      document.getElementById('enqModalTitle').textContent = 'New Sales Enquiry';
+      document.getElementById('enqClientName').value = '';
+      document.getElementById('enqCompany').value = '';
+      document.getElementById('enqEmail').value = '';
+      document.getElementById('enqPhone').value = '';
+      document.getElementById('enqSource').value = 'Website';
+      document.getElementById('enqPriority').value = 'Medium';
+      document.getElementById('enqEstValue').value = '';
+      document.getElementById('enqFollowUp').value = addDaysISO(2);
+      document.getElementById('enqStatus').value = 'New';
+      document.getElementById('enqRequirement').value = '';
+    }
+    openModal('enquiryModal');
+  }
+
+  function saveEnquiry() {
+    const clientName = document.getElementById('enqClientName').value.trim();
+    const company = document.getElementById('enqCompany').value.trim();
+    const requirement = document.getElementById('enqRequirement').value.trim();
+    if (!clientName || !company || !requirement) {
+      alert('Please fill in Client Name, Company Name, and Requirement.');
+      return;
+    }
+    const editId = document.getElementById('enqEditId').value;
+    const payload = {
+      clientName,
+      company,
+      email: document.getElementById('enqEmail').value.trim(),
+      phone: document.getElementById('enqPhone').value.trim(),
+      source: document.getElementById('enqSource').value,
+      priority: document.getElementById('enqPriority').value,
+      estValue: parseFloat(document.getElementById('enqEstValue').value) || 0,
+      followUp: document.getElementById('enqFollowUp').value,
+      status: document.getElementById('enqStatus').value,
+      requirement
+    };
+
+    if (editId) {
+      const idx = state.enquiries.findIndex(x => x.id === editId);
+      if (idx !== -1) state.enquiries[idx] = { ...state.enquiries[idx], ...payload };
+      showToast(`Enquiry ${editId} updated.`);
+    } else {
+      const nextNum = 1001 + state.enquiries.length + Math.floor(Math.random() * 10);
+      const newId = 'ENQ-' + nextNum;
+      state.enquiries.unshift({ id: newId, date: todayISO(), ...payload });
+      showToast(`Enquiry ${newId} created.`);
+    }
+    closeModal('enquiryModal');
+    persistState();
+  }
+
+  function deleteEnquiry(id) {
+    if (!confirm(`Delete enquiry ${id}?`)) return;
+    state.enquiries = state.enquiries.filter(x => x.id !== id);
+    persistState();
+    showToast(`Enquiry ${id} deleted.`);
+  }
+
+  /* Quotation CRUD */
+  function populateEnquiryDropdown(selectedId = '') {
+    const sel = document.getElementById('qtEnquiryId');
+    sel.innerHTML = `<option value="">-- Standalone Quotation --</option>` +
+      state.enquiries.map(e => `<option value="${esc(e.id)}" ${e.id === selectedId ? 'selected' : ''}>${esc(e.id)} — ${esc(e.company)}</option>`).join('');
+  }
+
+  function prefillFromEnquirySelect() {
+    const enqId = document.getElementById('qtEnquiryId').value;
+    if (!enqId) return;
+    const e = state.enquiries.find(x => x.id === enqId);
+    if (e) {
+      document.getElementById('qtClientName').value = e.clientName;
+      document.getElementById('qtCompany').value = e.company;
+      document.getElementById('qtEmail').value = e.email || '';
+    }
+  }
+
+  function convertEnquiryToQuote(enqId) {
+    const e = state.enquiries.find(x => x.id === enqId);
+    if (!e) return;
+    switchTab('quotations');
+    openQuotationModal('', e);
+  }
+
+  function openQuotationModal(editId = '', fromEnquiry = null) {
+    document.getElementById('qtEditId').value = editId;
+    const tbody = document.getElementById('qtItemsTbody');
+    tbody.innerHTML = '';
+
+    if (editId) {
+      const qt = state.quotations.find(x => x.id === editId);
+      if (!qt) return;
+      document.getElementById('qtModalTitle').textContent = `Edit Quotation (${qt.id})`;
+      populateEnquiryDropdown(qt.enquiryId || '');
+      document.getElementById('qtClientName').value = qt.clientName;
+      document.getElementById('qtCompany').value = qt.company;
+      document.getElementById('qtEmail').value = qt.email || '';
+      document.getElementById('qtIssueDate').value = qt.issueDate;
+      document.getElementById('qtValidUntil').value = qt.validUntil;
+      document.getElementById('qtStatus').value = qt.status;
+      document.getElementById('qtDiscount').value = qt.discount || 0;
+      document.getElementById('qtTaxRate').value = qt.taxRate ?? 18;
+      document.getElementById('qtNotes').value = qt.notes || '';
+      (qt.items || []).forEach(it => addQuoteLineRow(it.desc, it.qty, it.unitPrice));
+    } else {
+      document.getElementById('qtModalTitle').textContent = 'Create New Quotation';
+      populateEnquiryDropdown(fromEnquiry ? fromEnquiry.id : '');
+      document.getElementById('qtClientName').value = fromEnquiry ? fromEnquiry.clientName : '';
+      document.getElementById('qtCompany').value = fromEnquiry ? fromEnquiry.company : '';
+      document.getElementById('qtEmail').value = fromEnquiry ? (fromEnquiry.email || '') : '';
+      document.getElementById('qtIssueDate').value = todayISO();
+      document.getElementById('qtValidUntil').value = addDaysISO(30);
+      document.getElementById('qtStatus').value = 'Draft';
+      document.getElementById('qtDiscount').value = 0;
+      document.getElementById('qtTaxRate').value = 18;
+      document.getElementById('qtNotes').value = 'Lead time: 2-3 weeks from PO. Prices EXW Max Interconnect facility.';
+      addQuoteLineRow(fromEnquiry ? fromEnquiry.requirement : '', 1, fromEnquiry ? (fromEnquiry.estValue || 0) : 0);
+    }
+    recalcQuoteTotals();
+    openModal('quotationModal');
+  }
+
+  function addQuoteLineRow(desc = '', qty = 1, unitPrice = 0) {
+    const tbody = document.getElementById('qtItemsTbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" class="li-desc" value="${esc(desc)}" placeholder="Part number / cable assembly spec"></td>
+      <td><input type="number" class="li-qty" value="${qty}" min="1" step="1" oninput="recalcQuoteTotals()"></td>
+      <td><input type="number" class="li-price" value="${unitPrice}" min="0" step="0.01" oninput="recalcQuoteTotals()"></td>
+      <td class="li-total" style="font-weight:600;white-space:nowrap;">$0.00</td>
+      <td><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" onclick="this.closest('tr').remove();recalcQuoteTotals();">&times;</button></td>
+    `;
+    tbody.appendChild(tr);
+    recalcQuoteTotals();
+  }
+
+  function recalcQuoteTotals() {
+    let subtotal = 0;
+    document.querySelectorAll('#qtItemsTbody tr').forEach(tr => {
+      const qty = parseFloat(tr.querySelector('.li-qty').value) || 0;
+      const price = parseFloat(tr.querySelector('.li-price').value) || 0;
+      const lineTotal = qty * price;
+      subtotal += lineTotal;
+      tr.querySelector('.li-total').textContent = fmtMoney(lineTotal);
+    });
+    const discount = parseFloat(document.getElementById('qtDiscount').value) || 0;
+    const taxRate = parseFloat(document.getElementById('qtTaxRate').value) || 0;
+    const taxable = Math.max(0, subtotal - discount);
+    const taxAmt = taxable * (taxRate / 100);
+    const grand = taxable + taxAmt;
+
+    document.getElementById('qtSubtotalDisplay').textContent = fmtMoney(subtotal);
+    document.getElementById('qtTaxAmountDisplay').textContent = fmtMoney(taxAmt);
+    document.getElementById('qtGrandTotalDisplay').textContent = fmtMoney(grand);
+  }
+
+  function saveQuotation() {
+    const clientName = document.getElementById('qtClientName').value.trim();
+    const company = document.getElementById('qtCompany').value.trim();
+    if (!clientName || !company) {
+      alert('Please enter Client Contact Name and Company Name.');
+      return;
+    }
+    const items = [];
+    document.querySelectorAll('#qtItemsTbody tr').forEach(tr => {
+      const desc = tr.querySelector('.li-desc').value.trim();
+      const qty = parseFloat(tr.querySelector('.li-qty').value) || 0;
+      const unitPrice = parseFloat(tr.querySelector('.li-price').value) || 0;
+      if (desc) items.push({ desc, qty, unitPrice });
+    });
+    if (!items.length) {
+      alert('Please add at least one line item with a description.');
+      return;
+    }
+
+    const editId = document.getElementById('qtEditId').value;
+    const enquiryId = document.getElementById('qtEnquiryId').value;
+    const status = document.getElementById('qtStatus').value;
+    const payload = {
+      enquiryId,
+      clientName,
+      company,
+      email: document.getElementById('qtEmail').value.trim(),
+      issueDate: document.getElementById('qtIssueDate').value,
+      validUntil: document.getElementById('qtValidUntil').value,
+      status,
+      discount: parseFloat(document.getElementById('qtDiscount').value) || 0,
+      taxRate: parseFloat(document.getElementById('qtTaxRate').value) || 0,
+      notes: document.getElementById('qtNotes').value.trim(),
+      items
+    };
+
+    if (editId) {
+      const idx = state.quotations.findIndex(x => x.id === editId);
+      if (idx !== -1) state.quotations[idx] = { ...state.quotations[idx], ...payload };
+      showToast(`Quotation ${editId} updated.`);
+    } else {
+      const newId = `QT-${new Date().getFullYear()}-${String(state.quotations.length + 1).padStart(3, '0')}`;
+      state.quotations.unshift({ id: newId, ...payload });
+      showToast(`Quotation ${newId} created.`);
+    }
+
+    // Sync linked enquiry status automatically
+    if (enquiryId) {
+      const enq = state.enquiries.find(e => e.id === enquiryId);
+      if (enq) {
+        if (status === 'Accepted') enq.status = 'Won';
+        else if (status === 'Rejected') enq.status = 'Lost';
+        else if (enq.status === 'New' || enq.status === 'Contacted') enq.status = 'Quoted';
+      }
+    }
+
+    closeModal('quotationModal');
+    persistState();
+  }
+
+  function deleteQuotation(id) {
+    if (!confirm(`Delete quotation ${id}?`)) return;
+    state.quotations = state.quotations.filter(x => x.id !== id);
+    persistState();
+    showToast(`Quotation ${id} deleted.`);
+  }
+
+  /* Quote Print & Email */
+  function openQuotePreview(id) {
+    const qt = state.quotations.find(x => x.id === id);
+    if (!qt) return;
+    previewQuoteObj = qt;
+    const fin = calcQuoteFinancials(qt);
+    const c = state.company;
+
+    document.getElementById('printArea').innerHTML = `
+      <div class="quote-doc">
+        <div class="quote-doc-head">
+          <div>
+            <h2 style="color:var(--primary);font-size:22px;">${esc(c.name)}</h2>
+            <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
+            <div style="font-size:12px;margin-top:4px;">${esc(c.address)}</div>
+            <div style="font-size:12px;">Email: ${esc(c.email)} | Tel: ${esc(c.phone)} | Tax ID: ${esc(c.taxId)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:20px;font-weight:800;color:var(--primary);">QUOTATION</div>
+            <div><strong>Quote #:</strong> ${esc(qt.id)}</div>
+            <div><strong>Issue Date:</strong> ${esc(qt.issueDate)}</div>
+            <div><strong>Valid Until:</strong> ${esc(qt.validUntil)}</div>
+            ${qt.enquiryId ? `<div><strong>Ref Enquiry:</strong> ${esc(qt.enquiryId)}</div>` : ''}
+          </div>
+        </div>
+        <div class="quote-doc-meta">
+          <div class="info-box">
+            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;">Prepared For</div>
+            <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(qt.company)}</div>
+            <div>Attn: ${esc(qt.clientName)}</div>
+            <div>${esc(qt.email || '')}</div>
+          </div>
+          <div class="info-box">
+            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;">Prepared By</div>
+            <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(c.name)} Sales Desk</div>
+            <div>Status: <strong>${esc(qt.status)}</strong></div>
+          </div>
+        </div>
+        <table style="border:1px solid var(--border);margin-bottom:16px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Description</th>
+              <th style="text-align:right;">Qty</th>
+              <th style="text-align:right;">Unit Price</th>
+              <th style="text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${qt.items.map((it, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${esc(it.desc)}</td>
+                <td style="text-align:right;">${it.qty}</td>
+                <td style="text-align:right;">${fmtMoney(it.unitPrice)}</td>
+                <td style="text-align:right;font-weight:600;">${fmtMoney(it.qty * it.unitPrice)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:240px;font-size:12px;color:#334155;">
+            <strong>Terms &amp; Conditions:</strong>
+            <p style="margin-top:4px;white-space:pre-line;">${esc(qt.notes || 'Standard terms apply.')}</p>
+          </div>
+          <div class="totals-box" style="margin-left:0;min-width:260px;">
+            <div class="totals-row"><span>Subtotal:</span><span>${fmtMoney(fin.subtotal)}</span></div>
+            <div class="totals-row"><span>Discount:</span><span>-${fmtMoney(fin.discount)}</span></div>
+            <div class="totals-row"><span>Tax (${fin.taxRate}%):</span><span>${fmtMoney(fin.taxAmount)}</span></div>
+            <div class="totals-row grand"><span>Grand Total:</span><span>${fmtMoney(fin.grandTotal)}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+    openModal('previewModal');
+  }
+
+  function copyQuoteEmail() {
+    if (!previewQuoteObj) return;
+    const qt = previewQuoteObj;
+    const fin = calcQuoteFinancials(qt);
+    const lines = qt.items.map((it, i) => `${i + 1}. ${it.desc} — Qty: ${it.qty} x ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.qty * it.unitPrice)}`).join('\n');
+    const text = `Subject: Quotation ${qt.id} from ${state.company.name} — ${qt.company}\n\nDear ${qt.clientName},\n\nThank you for your enquiry${qt.enquiryId ? ' (' + qt.enquiryId + ')' : ''}. Please find below our quotation summary from ${state.company.name}:\n\nQuote #: ${qt.id}\nValid Until: ${qt.validUntil}\n\nItems:\n${lines}\n\nGrand Total (incl. tax): ${fmtMoney(fin.grandTotal)}\n\nNotes: ${qt.notes || ''}\n\nBest regards,\nSales Team — ${state.company.name}\n${state.company.email} | ${state.company.phone}`;
+    navigator.clipboard.writeText(text).then(() => showToast('Quotation email copied to clipboard!'));
+  }
+
+  /* Company Profile */
+  function openProfileModal() {
+    document.getElementById('profName').value = state.company.name || '';
+    document.getElementById('profTagline').value = state.company.tagline || '';
+    document.getElementById('profEmail').value = state.company.email || '';
+    document.getElementById('profPhone').value = state.company.phone || '';
+    document.getElementById('profTaxId').value = state.company.taxId || '';
+    document.getElementById('profAddress').value = state.company.address || '';
+    openModal('profileModal');
+  }
+
+  function saveProfile() {
+    state.company = {
+      name: document.getElementById('profName').value.trim() || 'Max Interconnect',
+      tagline: document.getElementById('profTagline').value.trim(),
+      email: document.getElementById('profEmail').value.trim(),
+      phone: document.getElementById('profPhone').value.trim(),
+      taxId: document.getElementById('profTaxId').value.trim(),
+      address: document.getElementById('profAddress').value.trim()
+    };
+    closeModal('profileModal');
+    persistState();
+    showToast('Company profile saved.');
+  }
+
+  /* Exports */
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, `max_interconnect_backup_${todayISO()}.json`);
+  }
+
+  function exportCurrentCSV() {
+    let rows = [];
+    let filename = '';
+    if (activeTab === 'enquiries') {
+      filename = `max_interconnect_enquiries_${todayISO()}.csv`;
+      rows.push(['ID', 'Date', 'Client Name', 'Company', 'Email', 'Phone', 'Source', 'Priority', 'Est Value', 'Follow Up', 'Status', 'Requirement']);
+      state.enquiries.forEach(e => rows.push([e.id, e.date, e.clientName, e.company, e.email, e.phone, e.source, e.priority, e.estValue, e.followUp, e.status, e.requirement]));
+    } else {
+      filename = `max_interconnect_quotations_${todayISO()}.csv`;
+      rows.push(['Quote #', 'Enquiry ID', 'Client Name', 'Company', 'Issue Date', 'Valid Until', 'Status', 'Grand Total']);
+      state.quotations.forEach(q => rows.push([q.id, q.enquiryId, q.clientName, q.company, q.issueDate, q.validUntil, q.status, calcQuoteFinancials(q).grandTotal.toFixed(2)]));
+    }
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename);
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  /* Google Drive REST API v3 Integration */
+  function openDriveModal() {
+    document.getElementById('gdriveClientId').value = driveConfig.clientId;
+    updateDriveStatusUI();
+    openModal('driveModal');
+  }
+
+  function updateDriveStatusUI() {
+    const connected = Boolean(driveConfig.accessToken);
+    document.getElementById('syncDot').classList.toggle('connected', connected);
+    document.getElementById('syncStatusText').textContent = connected
+      ? `Drive Connected${driveConfig.lastSynced ? ' (' + driveConfig.lastSynced + ')' : ''}`
+      : 'Local Sandbox Mode';
+    document.getElementById('driveModalStatus').textContent = connected
+      ? 'Connected to Google Drive'
+      : 'Not connected (saving locally)';
+    document.getElementById('driveFileInfo').textContent = driveConfig.fileId
+      ? `Drive File ID: ${driveConfig.fileId}`
+      : '';
+    document.getElementById('pullDriveBtn').disabled = !connected;
+    document.getElementById('pushDriveBtn').disabled = !connected;
+  }
+
+  function connectGoogleDrive() {
+    const clientId = document.getElementById('gdriveClientId').value.trim();
+    const manualToken = document.getElementById('gdriveManualToken').value.trim();
+    if (clientId) {
+      driveConfig.clientId = clientId;
+      localStorage.setItem('mi_gdrive_client_id', clientId);
+    }
+
+    if (manualToken) {
+      driveConfig.accessToken = manualToken;
+      updateDriveStatusUI();
+      syncToDrive(true);
+      return;
+    }
+
+    if (!clientId) {
+      alert('Please enter your Google OAuth 2.0 Web Client ID or paste an Access Token.');
+      return;
+    }
+
+    const redirectUri = window.location.origin + window.location.pathname;
+    const scope = encodeURIComponent('https://www.googleapis.com/auth/drive.file');
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=${scope}&prompt=consent`;
+    const popup = window.open(authUrl, 'gdrive_oauth', 'width=520,height=620');
+
+    const poll = setInterval(() => {
+      try {
+        if (!popup || popup.closed) {
+          clearInterval(poll);
+          return;
+        }
+        if (popup.location.hash && popup.location.hash.includes('access_token=')) {
+          const params = new URLSearchParams(popup.location.hash.substring(1));
+          const token = params.get('access_token');
+          popup.close();
+          clearInterval(poll);
+          if (token) {
+            driveConfig.accessToken = token;
+            updateDriveStatusUI();
+            syncToDrive(true);
+          }
+        }
+      } catch (e) {
+        // Cross-origin until redirected back
+      }
+    }, 500);
+  }
+
+  async function driveFetch(url, options = {}) {
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${driveConfig.accessToken}`,
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Drive API (${res.status}): ${errText}`);
+    }
+    return res.json();
+  }
+
+  async function ensureDriveFolderAndFile() {
+    if (driveConfig.fileId) return driveConfig.fileId;
+
+    // Search folder
+    const qFolder = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+    const folderSearch = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`);
+    let folderId = folderSearch.files && folderSearch.files[0] ? folderSearch.files[0].id : '';
+
+    if (!folderId) {
+      const createdFolder = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
+      });
+      folderId = createdFolder.id;
+    }
+
+    // Search file inside folder
+    const qFile = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false`);
+    const fileSearch = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${qFile}&fields=files(id,name)`);
+    if (fileSearch.files && fileSearch.files[0]) {
+      driveConfig.fileId = fileSearch.files[0].id;
+    } else {
+      const createdFile = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: DRIVE_FILE_NAME, parents: [folderId], mimeType: 'application/json' })
+      });
+      driveConfig.fileId = createdFile.id;
+    }
+    localStorage.setItem('mi_gdrive_file_id', driveConfig.fileId);
+    return driveConfig.fileId;
+  }
+
+  async function syncToDrive(notify = true) {
+    if (!driveConfig.accessToken) return;
+    try {
+      const fileId = await ensureDriveFolderAndFile();
+      await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state, null, 2)
+      });
+      driveConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      updateDriveStatusUI();
+      if (notify) showToast('Synced to Google Drive successfully!');
+    } catch (err) {
+      console.error(err);
+      showToast('Drive sync failed: ' + err.message);
+    }
+  }
+
+  async function pullFromDrive() {
+    if (!driveConfig.accessToken) return;
+    try {
+      const fileId = await ensureDriveFolderAndFile();
+      const remoteData = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+      if (remoteData && remoteData.enquiries && remoteData.quotations) {
+        state = remoteData;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        driveConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        updateDriveStatusUI();
+        refreshAllUI();
+        showToast('Pulled latest data from Google Drive.');
+      } else {
+        showToast('Drive file is empty; pushing local records.');
+        syncToDrive(true);
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Pull failed: ' + err.message);
+    }
+  }
+
+  /* Helpers */
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Handle OAuth token hash if redirected directly to main window
+  if (window.location.hash && window.location.hash.includes('access_token=')) {
+    const params = new URLSearchParams(window.location.hash.substring(1));
+    const token = params.get('access_token');
+    if (token) {
+      driveConfig.accessToken = token;
+      history.replaceState(null, '', window.location.pathname);
+    }
+  }
+
+  loadLocalState();
+  refreshAllUI();
+  updateDriveStatusUI();
+</script>
+</body>
+</html>
