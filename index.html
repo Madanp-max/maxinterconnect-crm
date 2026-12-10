@@ -49,11 +49,14 @@
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-logo {
-    width: 38px; height: 38px; border-radius: 8px;
+    width: 42px; height: 42px; border-radius: 8px;
     background: #fff; color: var(--primary);
     font-weight: 800; font-size: 16px;
     display: flex; align-items: center; justify-content: center;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.5px; overflow: hidden; flex-shrink: 0;
+  }
+  .brand-logo img {
+    width: 100%; height: 100%; object-fit: contain; padding: 2px;
   }
   .brand h1 { font-size: 18px; font-weight: 700; line-height: 1.2; }
   .brand p { font-size: 12px; color: #cbd5e1; }
@@ -224,7 +227,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-logo">MI</div>
+    <div class="brand-logo" id="headerLogoBox">MI</div>
     <div>
       <h1 id="headerCompanyName">Max Interconnect</h1>
       <p id="headerCompanyTagline">Sales Enquiries &amp; Quotation Tracker &bull; Google Drive Backend</p>
@@ -394,7 +397,7 @@
           </select>
         </div>
         <div class="form-group">
-          <label>Estimated Value ($)</label>
+          <label>Estimated Value (₹)</label>
           <input type="number" id="enqEstValue" min="0" step="0.01" placeholder="0.00">
         </div>
         <div class="form-group">
@@ -480,7 +483,7 @@
             <tr>
               <th style="width:45%;">Item / Part Description</th>
               <th style="width:15%;">Qty</th>
-              <th style="width:20%;">Unit Price ($)</th>
+              <th style="width:20%;">Unit Price (₹)</th>
               <th style="width:15%;">Line Total</th>
               <th style="width:5%;"></th>
             </tr>
@@ -497,10 +500,10 @@
         <div class="totals-box">
           <div class="totals-row">
             <span>Subtotal:</span>
-            <strong id="qtSubtotalDisplay">$0.00</strong>
+            <strong id="qtSubtotalDisplay">₹0.00</strong>
           </div>
           <div class="totals-row">
-            <span>Discount ($):</span>
+            <span>Discount (₹):</span>
             <input type="number" id="qtDiscount" value="0" min="0" step="0.01" style="width:95px;text-align:right;" oninput="recalcQuoteTotals()">
           </div>
           <div class="totals-row">
@@ -509,11 +512,11 @@
           </div>
           <div class="totals-row">
             <span>Tax Amount:</span>
-            <span id="qtTaxAmountDisplay">$0.00</span>
+            <span id="qtTaxAmountDisplay">₹0.00</span>
           </div>
           <div class="totals-row grand">
             <span>Grand Total:</span>
-            <span id="qtGrandTotalDisplay">$0.00</span>
+            <span id="qtGrandTotalDisplay">₹0.00</span>
           </div>
         </div>
       </div>
@@ -588,7 +591,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label>Company Name</label>
-          <input type="text" id="profName">
+          <input type="text" id="profName" oninput="updateProfileLogoPreview()">
         </div>
         <div class="form-group">
           <label>Tagline / Subtitle</label>
@@ -610,6 +613,19 @@
           <label>Office / Factory Address</label>
           <textarea id="profAddress" rows="2"></textarea>
         </div>
+        <div class="form-group full">
+          <label>Company Logo (PNG, JPG, SVG — auto-resized for Drive &amp; PDF quotes)</label>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;padding:10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;">
+            <div id="profLogoPreview" style="width:64px;height:64px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;color:var(--primary);font-size:18px;flex-shrink:0;">MI</div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px;">
+              <input type="file" id="profLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding:5px;font-size:12px;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-light btn-sm" onclick="removeCompanyLogo()">Remove Logo</button>
+                <span style="font-size:11px;color:var(--muted);">Shown in top header &amp; printable PDF quotations</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -622,7 +638,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const STORAGE_KEY = 'max_interconnect_crm_v1';
+  const STORAGE_KEY = 'max_interconnect_crm_inr_v1';
   const DRIVE_FOLDER_NAME = 'Max Interconnect - Sales & Quotation Tracker';
   const DRIVE_FILE_NAME = 'max_interconnect_sales_quotations.json';
 
@@ -640,7 +656,8 @@
       email: 'sales@maxinterconnect.com',
       phone: '+91 80 4123 8890',
       taxId: '29AABCM4821K1Z5',
-      address: 'Plot 42, Peenya Industrial Area Phase II, Bengaluru, Karnataka 560058'
+      address: 'Plot 42, Peenya Industrial Area Phase II, Bengaluru, Karnataka 560058',
+      logoDataUrl: ''
     },
     enquiries: [
       {
@@ -652,7 +669,7 @@
         phone: '+91 98450 11223',
         source: 'Website',
         priority: 'High',
-        estValue: 18500,
+        estValue: 1450000,
         followUp: todayISO(),
         status: 'Quoted',
         requirement: '250 sets of High-Voltage EV Battery Busbar & Shielded HV Harness (IP67 rated)'
@@ -666,7 +683,7 @@
         phone: '+91 98201 44556',
         source: 'Referral',
         priority: 'High',
-        estValue: 12400,
+        estValue: 980000,
         followUp: addDaysISO(1),
         status: 'Contacted',
         requirement: 'Low-loss SMA & N-Type RF Coaxial Cable Assemblies (DC to 18 GHz), 120 pcs'
@@ -680,7 +697,7 @@
         phone: '+91 99001 77889',
         source: 'Trade Show',
         priority: 'Medium',
-        estValue: 6800,
+        estValue: 540000,
         followUp: addDaysISO(3),
         status: 'New',
         requirement: 'High-flex drag-chain M12 sensor & servo encoder harnesses for 6-axis cobots'
@@ -694,7 +711,7 @@
         phone: '+91 97411 33445',
         source: 'Email',
         priority: 'Medium',
-        estValue: 9200,
+        estValue: 736000,
         followUp: addDaysISO(-1),
         status: 'Won',
         requirement: 'Custom overmolded medical patient-monitor trunk cables (biocompatible TPU)'
@@ -710,12 +727,12 @@
         issueDate: addDaysISO(-4),
         validUntil: addDaysISO(26),
         status: 'Sent',
-        discount: 500,
+        discount: 25000,
         taxRate: 18,
         notes: 'Lead time: 3-4 weeks from PO approval. 50% advance, 50% prior to dispatch. EXW Bengaluru.',
         items: [
-          { desc: 'HV Shielded Orange Cable Harness 35 sq.mm w/ HVIL Connector', qty: 250, unitPrice: 58 },
-          { desc: 'Custom Tin-Plated Copper Laminated Busbar Set', qty: 250, unitPrice: 18 }
+          { desc: 'HV Shielded Orange Cable Harness 35 sq.mm w/ HVIL Connector', qty: 250, unitPrice: 4400 },
+          { desc: 'Custom Tin-Plated Copper Laminated Busbar Set', qty: 250, unitPrice: 1400 }
         ]
       },
       {
@@ -731,7 +748,7 @@
         taxRate: 18,
         notes: 'ISO 13485 compliant lot traceability certificates included with shipment.',
         items: [
-          { desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', qty: 200, unitPrice: 46 }
+          { desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', qty: 200, unitPrice: 3680 }
         ]
       }
     ]
@@ -774,7 +791,7 @@
   }
 
   function fmtMoney(num) {
-    return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function calcQuoteFinancials(q) {
@@ -795,9 +812,21 @@
     t._timer = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
+  function getCompanyInitials(name) {
+    const words = String(name || 'MI').trim().split(/\s+/);
+    return words.slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'MI';
+  }
+
   function refreshAllUI() {
-    document.getElementById('headerCompanyName').textContent = state.company.name || 'Max Interconnect';
+    const cName = state.company.name || 'Max Interconnect';
+    document.getElementById('headerCompanyName').textContent = cName;
     document.getElementById('headerCompanyTagline').textContent = (state.company.tagline || 'Sales Enquiries & Quotation Tracker') + ' • Google Drive Backend';
+    const headerLogoBox = document.getElementById('headerLogoBox');
+    if (state.company.logoDataUrl) {
+      headerLogoBox.innerHTML = `<img src="${state.company.logoDataUrl}" alt="${esc(cName)} Logo">`;
+    } else {
+      headerLogoBox.textContent = getCompanyInitials(cName);
+    }
     document.getElementById('countEnquiries').textContent = state.enquiries.length;
     document.getElementById('countQuotations').textContent = state.quotations.length;
     renderKPIs();
@@ -1122,7 +1151,7 @@
       <td><input type="text" class="li-desc" value="${esc(desc)}" placeholder="Part number / cable assembly spec"></td>
       <td><input type="number" class="li-qty" value="${qty}" min="1" step="1" oninput="recalcQuoteTotals()"></td>
       <td><input type="number" class="li-price" value="${unitPrice}" min="0" step="0.01" oninput="recalcQuoteTotals()"></td>
-      <td class="li-total" style="font-weight:600;white-space:nowrap;">$0.00</td>
+      <td class="li-total" style="font-weight:600;white-space:nowrap;">₹0.00</td>
       <td><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" onclick="this.closest('tr').remove();recalcQuoteTotals();">&times;</button></td>
     `;
     tbody.appendChild(tr);
@@ -1227,11 +1256,14 @@
     document.getElementById('printArea').innerHTML = `
       <div class="quote-doc">
         <div class="quote-doc-head">
-          <div>
-            <h2 style="color:var(--primary);font-size:22px;">${esc(c.name)}</h2>
-            <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
-            <div style="font-size:12px;margin-top:4px;">${esc(c.address)}</div>
-            <div style="font-size:12px;">Email: ${esc(c.email)} | Tel: ${esc(c.phone)} | Tax ID: ${esc(c.taxId)}</div>
+          <div style="display:flex;gap:14px;align-items:flex-start;">
+            ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="${esc(c.name)} Logo" style="max-height:64px;max-width:140px;object-fit:contain;border-radius:6px;">` : ''}
+            <div>
+              <h2 style="color:var(--primary);font-size:22px;">${esc(c.name)}</h2>
+              <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
+              <div style="font-size:12px;margin-top:4px;">${esc(c.address)}</div>
+              <div style="font-size:12px;">Email: ${esc(c.email)} | Tel: ${esc(c.phone)} | Tax ID: ${esc(c.taxId)}</div>
+            </div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:20px;font-weight:800;color:var(--primary);">QUOTATION</div>
@@ -1302,7 +1334,62 @@
     navigator.clipboard.writeText(text).then(() => showToast('Quotation email copied to clipboard!'));
   }
 
-  /* Company Profile */
+  /* Company Profile & Logo Upload */
+  let tempLogoDataUrl = '';
+
+  function updateProfileLogoPreview() {
+    const box = document.getElementById('profLogoPreview');
+    const cName = document.getElementById('profName').value.trim() || state.company.name || 'Max Interconnect';
+    if (tempLogoDataUrl) {
+      box.innerHTML = `<img src="${tempLogoDataUrl}" alt="Logo Preview" style="width:100%;height:100%;object-fit:contain;padding:3px;">`;
+    } else {
+      box.textContent = getCompanyInitials(cName);
+    }
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Please select a valid image file (PNG, JPG, SVG, or WebP).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const maxDim = 300;
+        let w = img.width || 200;
+        let h = img.height || 200;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        tempLogoDataUrl = canvas.toDataURL('image/png');
+        updateProfileLogoPreview();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeCompanyLogo() {
+    tempLogoDataUrl = '';
+    const input = document.getElementById('profLogoInput');
+    if (input) input.value = '';
+    updateProfileLogoPreview();
+  }
+
   function openProfileModal() {
     document.getElementById('profName').value = state.company.name || '';
     document.getElementById('profTagline').value = state.company.tagline || '';
@@ -1310,6 +1397,10 @@
     document.getElementById('profPhone').value = state.company.phone || '';
     document.getElementById('profTaxId').value = state.company.taxId || '';
     document.getElementById('profAddress').value = state.company.address || '';
+    tempLogoDataUrl = state.company.logoDataUrl || '';
+    const input = document.getElementById('profLogoInput');
+    if (input) input.value = '';
+    updateProfileLogoPreview();
     openModal('profileModal');
   }
 
@@ -1320,11 +1411,12 @@
       email: document.getElementById('profEmail').value.trim(),
       phone: document.getElementById('profPhone').value.trim(),
       taxId: document.getElementById('profTaxId').value.trim(),
-      address: document.getElementById('profAddress').value.trim()
+      address: document.getElementById('profAddress').value.trim(),
+      logoDataUrl: tempLogoDataUrl
     };
     closeModal('profileModal');
     persistState();
-    showToast('Company profile saved.');
+    showToast('Company profile & logo saved.');
   }
 
   /* Exports */
