@@ -521,6 +521,14 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="enqEditId">
+      <input type="hidden" id="enqCustomerId">
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-group full">
+          <label>Pull from Customer Database (Auto-Fills Contact, Company, Email, Phone &amp; Notes)</label>
+          <select id="enqCustomerSelect" onchange="applyCustomerToEnquiry()"></select>
+          <div id="enqCustomerMeta" style="font-size:12px;color:var(--muted);margin-top:4px;">Select an existing customer or enter details manually below.</div>
+        </div>
+      </div>
       <div class="form-grid">
         <div class="form-group">
           <label>Client Contact Name *</label>
@@ -596,7 +604,13 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="qtEditId">
+      <input type="hidden" id="qtCustomerId">
       <div class="form-grid" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label>Pull from Customer Database</label>
+          <select id="qtCustomerSelect" onchange="applyCustomerToQuotation()"></select>
+          <div id="qtCustomerMeta" style="font-size:11px;color:var(--muted);margin-top:3px;">Auto-fills contact, company, email &amp; payment terms.</div>
+        </div>
         <div class="form-group">
           <label>Linked Enquiry ID</label>
           <select id="qtEnquiryId" onchange="prefillFromEnquirySelect()"></select>
@@ -882,6 +896,29 @@
           <div class="form-group full">
             <small style="color:var(--muted);">Example next Quote #: <strong id="sampleQtId">QT-2026-003</strong></small>
           </div>
+
+          <div class="form-group">
+            <label>Customer ID Prefix</label>
+            <input type="text" id="profCustPrefix" placeholder="e.g. CUST- or MI-C-" oninput="updatePrefixSamples()">
+          </div>
+          <div class="form-group">
+            <label>Next Customer Sequence #</label>
+            <input type="number" id="profCustStartSeq" min="1" step="1" placeholder="e.g. 105" oninput="updatePrefixSamples()">
+          </div>
+          <div class="form-group">
+            <label>Customer ID Padding (Digits)</label>
+            <select id="profCustPadWidth" onchange="updatePrefixSamples()">
+              <option value="1">No padding (105)</option>
+              <option value="2">2 digits (105)</option>
+              <option value="3" selected>3 digits (105)</option>
+              <option value="4">4 digits (0105)</option>
+              <option value="5">5 digits (00105)</option>
+              <option value="6">6 digits (000105)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <small style="color:var(--muted);">Example next Customer ID: <strong id="sampleCustId">CUST-105</strong></small>
+          </div>
         </div>
       </div>
 
@@ -1096,10 +1133,13 @@
       logoDataUrl: '',
       enquiryPrefix: 'ENQ-',
       quotationPrefix: `QT-${new Date().getFullYear()}-`,
+      customerPrefix: 'CUST-',
       enquiryNextSeq: 1005,
       enquiryPadWidth: 1,
       quotationNextSeq: 3,
-      quotationPadWidth: 3
+      quotationPadWidth: 3,
+      customerNextSeq: 105,
+      customerPadWidth: 1
     },
     enquiries: [
       {
@@ -1528,12 +1568,89 @@
     }).join('');
   }
 
-  /* Enquiry CRUD */
-  function openEnquiryModal(editId = '') {
+  /* Enquiry CRUD & Customer Database Pull */
+  function findMatchingCustomer({ customerId = '', company = '', email = '', contactName = '' } = {}) {
+    const list = Array.isArray(state.customers) ? state.customers : [];
+    if (customerId) {
+      const byId = list.find(c => c.id === customerId);
+      if (byId) return byId;
+    }
+    const normCompany = String(company || '').trim().toLowerCase();
+    const normEmail = String(email || '').trim().toLowerCase();
+    const normContact = String(contactName || '').trim().toLowerCase();
+    if (normCompany) {
+      const byCompanyAndContact = list.find(c =>
+        String(c.company || '').trim().toLowerCase() === normCompany &&
+        (!normContact || String(c.contactName || '').trim().toLowerCase() === normContact)
+      );
+      if (byCompanyAndContact) return byCompanyAndContact;
+      const byCompany = list.find(c => String(c.company || '').trim().toLowerCase() === normCompany);
+      if (byCompany) return byCompany;
+    }
+    if (normEmail) {
+      const byEmail = list.find(c => String(c.email || '').trim().toLowerCase() === normEmail);
+      if (byEmail) return byEmail;
+    }
+    return null;
+  }
+
+  function formatCustomerSummaryText(c) {
+    if (!c) return 'Select an existing customer or enter details manually below.';
+    const parts = [];
+    if (c.segment) parts.push(`Segment: ${c.segment}`);
+    if (c.taxId) parts.push(`GSTIN: ${c.taxId}`);
+    if (c.paymentTerms) parts.push(`Terms: ${c.paymentTerms}`);
+    if (c.address) parts.push(`Addr: ${c.address}`);
+    return `Linked ${c.id}${parts.length ? ' • ' + parts.join(' | ') : ''}`;
+  }
+
+  function populateCustomerSelect(selectId, selectedCustomerId = '') {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const list = Array.isArray(state.customers) ? state.customers : [];
+    sel.innerHTML = `<option value="">-- Pull from Customer Database (Optional) --</option>` +
+      list.map(c => {
+        const label = `${esc(c.id)} — ${esc(c.company)} (${esc(c.contactName || 'No Contact')})`;
+        return `<option value="${esc(c.id)}" ${c.id === selectedCustomerId ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+  }
+
+  function applyCustomerToEnquiry() {
+    const custId = document.getElementById('enqCustomerSelect').value;
+    const metaEl = document.getElementById('enqCustomerMeta');
+    document.getElementById('enqCustomerId').value = custId || '';
+    if (!custId) {
+      if (metaEl) metaEl.textContent = 'Select an existing customer or enter details manually below.';
+      return;
+    }
+    const c = (state.customers || []).find(x => x.id === custId);
+    if (!c) return;
+    document.getElementById('enqClientName').value = c.contactName || '';
+    document.getElementById('enqCompany').value = c.company || '';
+    document.getElementById('enqEmail').value = c.email || '';
+    document.getElementById('enqPhone').value = c.phone || '';
+    const reqEl = document.getElementById('enqRequirement');
+    if (c.notes && !reqEl.value.trim()) {
+      reqEl.value = c.notes;
+    }
+    if (metaEl) metaEl.textContent = formatCustomerSummaryText(c);
+  }
+
+  function openEnquiryModal(editId = '', preselectedCustomer = null) {
     document.getElementById('enqEditId').value = editId;
     if (editId) {
       const e = state.enquiries.find(x => x.id === editId);
       if (!e) return;
+      const matchedCust = findMatchingCustomer({
+        customerId: e.customerId || '',
+        company: e.company,
+        email: e.email,
+        contactName: e.clientName
+      });
+      const resolvedCustId = matchedCust ? matchedCust.id : (e.customerId || '');
+      document.getElementById('enqCustomerId').value = resolvedCustId;
+      populateCustomerSelect('enqCustomerSelect', resolvedCustId);
+      document.getElementById('enqCustomerMeta').textContent = formatCustomerSummaryText(matchedCust);
       document.getElementById('enqModalTitle').textContent = `Edit Enquiry (${e.id})`;
       document.getElementById('enqClientName').value = e.clientName;
       document.getElementById('enqCompany').value = e.company;
@@ -1546,17 +1663,21 @@
       document.getElementById('enqStatus').value = e.status || 'New';
       document.getElementById('enqRequirement').value = e.requirement || '';
     } else {
+      const resolvedCustId = preselectedCustomer ? preselectedCustomer.id : '';
+      document.getElementById('enqCustomerId').value = resolvedCustId;
+      populateCustomerSelect('enqCustomerSelect', resolvedCustId);
+      document.getElementById('enqCustomerMeta').textContent = formatCustomerSummaryText(preselectedCustomer);
       document.getElementById('enqModalTitle').textContent = 'New Sales Enquiry';
-      document.getElementById('enqClientName').value = '';
-      document.getElementById('enqCompany').value = '';
-      document.getElementById('enqEmail').value = '';
-      document.getElementById('enqPhone').value = '';
+      document.getElementById('enqClientName').value = preselectedCustomer ? (preselectedCustomer.contactName || '') : '';
+      document.getElementById('enqCompany').value = preselectedCustomer ? (preselectedCustomer.company || '') : '';
+      document.getElementById('enqEmail').value = preselectedCustomer ? (preselectedCustomer.email || '') : '';
+      document.getElementById('enqPhone').value = preselectedCustomer ? (preselectedCustomer.phone || '') : '';
       document.getElementById('enqSource').value = 'Website';
       document.getElementById('enqPriority').value = 'Medium';
       document.getElementById('enqEstValue').value = '';
       document.getElementById('enqFollowUp').value = addDaysISO(2);
       document.getElementById('enqStatus').value = 'New';
-      document.getElementById('enqRequirement').value = '';
+      document.getElementById('enqRequirement').value = preselectedCustomer && preselectedCustomer.notes ? preselectedCustomer.notes : '';
     }
     openModal('enquiryModal');
   }
@@ -1570,7 +1691,9 @@
       return;
     }
     const editId = document.getElementById('enqEditId').value;
+    const selectedCustId = document.getElementById('enqCustomerSelect').value || document.getElementById('enqCustomerId').value;
     const payload = {
+      customerId: selectedCustId || '',
       clientName,
       company,
       email: document.getElementById('enqEmail').value.trim(),
@@ -1635,6 +1758,28 @@
       state.enquiries.map(e => `<option value="${esc(e.id)}" ${e.id === selectedId ? 'selected' : ''}>${esc(e.id)} — ${esc(e.company)}</option>`).join('');
   }
 
+  function applyCustomerToQuotation() {
+    const custId = document.getElementById('qtCustomerSelect').value;
+    const metaEl = document.getElementById('qtCustomerMeta');
+    document.getElementById('qtCustomerId').value = custId || '';
+    if (!custId) {
+      if (metaEl) metaEl.textContent = 'Auto-fills contact, company, email & payment terms.';
+      return;
+    }
+    const c = (state.customers || []).find(x => x.id === custId);
+    if (!c) return;
+    document.getElementById('qtClientName').value = c.contactName || '';
+    document.getElementById('qtCompany').value = c.company || '';
+    document.getElementById('qtEmail').value = c.email || '';
+    const notesEl = document.getElementById('qtNotes');
+    if (c.paymentTerms && notesEl && !notesEl.value.includes(c.paymentTerms)) {
+      const baseNote = notesEl.value.trim();
+      notesEl.value = baseNote ? `${baseNote}
+Payment Terms: ${c.paymentTerms}` : `Payment Terms: ${c.paymentTerms}`;
+    }
+    if (metaEl) metaEl.textContent = formatCustomerSummaryText(c);
+  }
+
   function prefillFromEnquirySelect() {
     const enqId = document.getElementById('qtEnquiryId').value;
     if (!enqId) return;
@@ -1643,6 +1788,16 @@
       document.getElementById('qtClientName').value = e.clientName;
       document.getElementById('qtCompany').value = e.company;
       document.getElementById('qtEmail').value = e.email || '';
+      const matchedCust = findMatchingCustomer({
+        customerId: e.customerId || '',
+        company: e.company,
+        email: e.email,
+        contactName: e.clientName
+      });
+      const custId = matchedCust ? matchedCust.id : (e.customerId || '');
+      document.getElementById('qtCustomerId').value = custId;
+      populateCustomerSelect('qtCustomerSelect', custId);
+      document.getElementById('qtCustomerMeta').textContent = formatCustomerSummaryText(matchedCust);
     }
   }
 
@@ -1661,6 +1816,16 @@
     if (editId) {
       const qt = state.quotations.find(x => x.id === editId);
       if (!qt) return;
+      const matchedCust = findMatchingCustomer({
+        customerId: qt.customerId || '',
+        company: qt.company,
+        email: qt.email,
+        contactName: qt.clientName
+      });
+      const resolvedCustId = matchedCust ? matchedCust.id : (qt.customerId || '');
+      document.getElementById('qtCustomerId').value = resolvedCustId;
+      populateCustomerSelect('qtCustomerSelect', resolvedCustId);
+      document.getElementById('qtCustomerMeta').textContent = formatCustomerSummaryText(matchedCust);
       document.getElementById('qtModalTitle').textContent = `Edit Quotation (${qt.id})`;
       populateEnquiryDropdown(qt.enquiryId || '');
       document.getElementById('qtClientName').value = qt.clientName;
@@ -1674,17 +1839,31 @@
       document.getElementById('qtNotes').value = qt.notes || '';
       (qt.items || []).forEach(it => addQuoteLineRow(it.desc, it.qty, it.unitPrice));
     } else {
+      const matchedCust = fromEnquiry ? findMatchingCustomer({
+        customerId: fromEnquiry.customerId || '',
+        company: fromEnquiry.company,
+        email: fromEnquiry.email,
+        contactName: fromEnquiry.clientName
+      }) : null;
+      const resolvedCustId = matchedCust ? matchedCust.id : (fromEnquiry ? (fromEnquiry.customerId || '') : '');
+      document.getElementById('qtCustomerId').value = resolvedCustId;
+      populateCustomerSelect('qtCustomerSelect', resolvedCustId);
+      document.getElementById('qtCustomerMeta').textContent = formatCustomerSummaryText(matchedCust);
       document.getElementById('qtModalTitle').textContent = 'Create New Quotation';
       populateEnquiryDropdown(fromEnquiry ? fromEnquiry.id : '');
-      document.getElementById('qtClientName').value = fromEnquiry ? fromEnquiry.clientName : '';
-      document.getElementById('qtCompany').value = fromEnquiry ? fromEnquiry.company : '';
-      document.getElementById('qtEmail').value = fromEnquiry ? (fromEnquiry.email || '') : '';
+      document.getElementById('qtClientName').value = fromEnquiry ? fromEnquiry.clientName : (matchedCust ? (matchedCust.contactName || '') : '');
+      document.getElementById('qtCompany').value = fromEnquiry ? fromEnquiry.company : (matchedCust ? (matchedCust.company || '') : '');
+      document.getElementById('qtEmail').value = fromEnquiry ? (fromEnquiry.email || '') : (matchedCust ? (matchedCust.email || '') : '');
       document.getElementById('qtIssueDate').value = todayISO();
       document.getElementById('qtValidUntil').value = addDaysISO(30);
       document.getElementById('qtStatus').value = 'Draft';
       document.getElementById('qtDiscount').value = 0;
       document.getElementById('qtTaxRate').value = 18;
-      document.getElementById('qtNotes').value = 'Lead time: 2-3 weeks from PO. Prices EXW Max Interconnect facility.';
+      const baseNotes = 'Lead time: 2-3 weeks from PO. Prices EXW Max Interconnect facility.';
+      document.getElementById('qtNotes').value = (matchedCust && matchedCust.paymentTerms)
+        ? `${baseNotes}
+Payment Terms: ${matchedCust.paymentTerms}`
+        : baseNotes;
       addQuoteLineRow(fromEnquiry ? fromEnquiry.requirement : '', 1, fromEnquiry ? (fromEnquiry.estValue || 0) : 0);
     }
     recalcQuoteTotals();
@@ -1746,8 +1925,10 @@
 
     const editId = document.getElementById('qtEditId').value;
     const enquiryId = document.getElementById('qtEnquiryId').value;
+    const customerId = document.getElementById('qtCustomerSelect').value || document.getElementById('qtCustomerId').value || '';
     const status = document.getElementById('qtStatus').value;
     const payload = {
+      customerId,
       enquiryId,
       clientName,
       company,
@@ -1987,6 +2168,10 @@
     return (state.company && state.company.quotationPrefix) || `QT-${new Date().getFullYear()}-`;
   }
 
+  function getCustomerPrefix() {
+    return (state.company && state.company.customerPrefix) || 'CUST-';
+  }
+
   function getEnquiryNextSeq() {
     const fallback = 1001 + (state.enquiries ? state.enquiries.length : 0);
     const val = parseInt(state.company && state.company.enquiryNextSeq, 10);
@@ -2009,6 +2194,17 @@
     return Number.isFinite(val) && val >= 1 && val <= 8 ? val : 3;
   }
 
+  function getCustomerNextSeq() {
+    const fallback = 101 + (Array.isArray(state.customers) ? state.customers.length : 0);
+    const val = parseInt(state.company && state.company.customerNextSeq, 10);
+    return Number.isFinite(val) && val > 0 ? val : fallback;
+  }
+
+  function getCustomerPadWidth() {
+    const val = parseInt(state.company && state.company.customerPadWidth, 10);
+    return Number.isFinite(val) && val >= 1 && val <= 8 ? val : 1;
+  }
+
   function formatEnquiryId(prefix, seqNum, padWidth = getEnquiryPadWidth()) {
     return `${prefix}${String(seqNum).padStart(padWidth, '0')}`;
   }
@@ -2017,21 +2213,32 @@
     return `${prefix}${String(seqNum).padStart(padWidth, '0')}`;
   }
 
+  function formatCustomerId(prefix, seqNum, padWidth = getCustomerPadWidth()) {
+    return `${prefix}${String(seqNum).padStart(padWidth, '0')}`;
+  }
+
   function updatePrefixSamples() {
     const enqPfx = (document.getElementById('profEnqPrefix').value || '').trim() || 'ENQ-';
     const qtPfx = (document.getElementById('profQtPrefix').value || '').trim() || `QT-${new Date().getFullYear()}-`;
+    const custPfx = (document.getElementById('profCustPrefix').value || '').trim() || 'CUST-';
     const enqSeqInput = parseInt(document.getElementById('profEnqStartSeq').value, 10);
     const qtSeqInput = parseInt(document.getElementById('profQtStartSeq').value, 10);
+    const custSeqInput = parseInt(document.getElementById('profCustStartSeq').value, 10);
     const enqPadInput = parseInt(document.getElementById('profEnqPadWidth').value, 10);
     const qtPadInput = parseInt(document.getElementById('profQtPadWidth').value, 10);
+    const custPadInput = parseInt(document.getElementById('profCustPadWidth').value, 10);
     const nextEnqNum = Number.isFinite(enqSeqInput) && enqSeqInput > 0 ? enqSeqInput : getEnquiryNextSeq();
     const nextQtNum = Number.isFinite(qtSeqInput) && qtSeqInput > 0 ? qtSeqInput : getQuotationNextSeq();
+    const nextCustNum = Number.isFinite(custSeqInput) && custSeqInput > 0 ? custSeqInput : getCustomerNextSeq();
     const enqPadWidth = Number.isFinite(enqPadInput) && enqPadInput >= 1 && enqPadInput <= 8 ? enqPadInput : getEnquiryPadWidth();
     const qtPadWidth = Number.isFinite(qtPadInput) && qtPadInput >= 1 && qtPadInput <= 8 ? qtPadInput : getQuotationPadWidth();
+    const custPadWidth = Number.isFinite(custPadInput) && custPadInput >= 1 && custPadInput <= 8 ? custPadInput : getCustomerPadWidth();
     const sEnq = document.getElementById('sampleEnqId');
     const sQt = document.getElementById('sampleQtId');
+    const sCust = document.getElementById('sampleCustId');
     if (sEnq) sEnq.textContent = formatEnquiryId(enqPfx, nextEnqNum, enqPadWidth);
     if (sQt) sQt.textContent = formatQuotationId(qtPfx, nextQtNum, qtPadWidth);
+    if (sCust) sCust.textContent = formatCustomerId(custPfx, nextCustNum, custPadWidth);
   }
 
   function openProfileModal(initialTab = 'details') {
@@ -2043,10 +2250,13 @@
     document.getElementById('profAddress').value = state.company.address || '';
     document.getElementById('profEnqPrefix').value = getEnquiryPrefix();
     document.getElementById('profQtPrefix').value = getQuotationPrefix();
+    document.getElementById('profCustPrefix').value = getCustomerPrefix();
     document.getElementById('profEnqStartSeq').value = getEnquiryNextSeq();
     document.getElementById('profEnqPadWidth').value = String(getEnquiryPadWidth());
     document.getElementById('profQtStartSeq').value = getQuotationNextSeq();
     document.getElementById('profQtPadWidth').value = String(getQuotationPadWidth());
+    document.getElementById('profCustStartSeq').value = getCustomerNextSeq();
+    document.getElementById('profCustPadWidth').value = String(getCustomerPadWidth());
     document.getElementById('gdriveClientId').value = driveConfig.clientId || '';
     document.getElementById('ghOwner').value = ghConfig.owner || '';
     document.getElementById('ghRepo').value = ghConfig.repo || '';
@@ -2068,10 +2278,13 @@
   function saveProfile() {
     const rawEnqPfx = (document.getElementById('profEnqPrefix').value || '').trim();
     const rawQtPfx = (document.getElementById('profQtPrefix').value || '').trim();
+    const rawCustPfx = (document.getElementById('profCustPrefix').value || '').trim();
     const rawEnqSeq = parseInt(document.getElementById('profEnqStartSeq').value, 10);
     const rawEnqPad = parseInt(document.getElementById('profEnqPadWidth').value, 10);
     const rawQtSeq = parseInt(document.getElementById('profQtStartSeq').value, 10);
     const rawQtPad = parseInt(document.getElementById('profQtPadWidth').value, 10);
+    const rawCustSeq = parseInt(document.getElementById('profCustStartSeq').value, 10);
+    const rawCustPad = parseInt(document.getElementById('profCustPadWidth').value, 10);
     state.company = {
       name: document.getElementById('profName').value.trim() || 'Max Interconnect',
       tagline: document.getElementById('profTagline').value.trim(),
@@ -2082,10 +2295,13 @@
       logoDataUrl: tempLogoDataUrl,
       enquiryPrefix: rawEnqPfx || 'ENQ-',
       quotationPrefix: rawQtPfx || `QT-${new Date().getFullYear()}-`,
+      customerPrefix: rawCustPfx || 'CUST-',
       enquiryNextSeq: Number.isFinite(rawEnqSeq) && rawEnqSeq > 0 ? rawEnqSeq : getEnquiryNextSeq(),
       enquiryPadWidth: Number.isFinite(rawEnqPad) && rawEnqPad >= 1 && rawEnqPad <= 8 ? rawEnqPad : getEnquiryPadWidth(),
       quotationNextSeq: Number.isFinite(rawQtSeq) && rawQtSeq > 0 ? rawQtSeq : getQuotationNextSeq(),
-      quotationPadWidth: Number.isFinite(rawQtPad) && rawQtPad >= 1 && rawQtPad <= 8 ? rawQtPad : getQuotationPadWidth()
+      quotationPadWidth: Number.isFinite(rawQtPad) && rawQtPad >= 1 && rawQtPad <= 8 ? rawQtPad : getQuotationPadWidth(),
+      customerNextSeq: Number.isFinite(rawCustSeq) && rawCustSeq > 0 ? rawCustSeq : getCustomerNextSeq(),
+      customerPadWidth: Number.isFinite(rawCustPad) && rawCustPad >= 1 && rawCustPad <= 8 ? rawCustPad : getCustomerPadWidth()
     };
     recordActivityLog('updated company profile', 'Company Profile', state.company.name);
     closeModal('profileModal');
@@ -2096,12 +2312,15 @@
   /* Customer Database CRUD */
   function getNextCustomerId() {
     const existing = Array.isArray(state.customers) ? state.customers : [];
-    let num = 101 + existing.length;
-    let candidate = `CUST-${num}`;
+    const prefix = getCustomerPrefix();
+    const padWidth = getCustomerPadWidth();
+    let num = getCustomerNextSeq();
+    let candidate = formatCustomerId(prefix, num, padWidth);
     while (existing.some(c => c.id === candidate)) {
       num += 1;
-      candidate = `CUST-${num}`;
+      candidate = formatCustomerId(prefix, num, padWidth);
     }
+    state.company.customerNextSeq = num + 1;
     return candidate;
   }
 
@@ -2372,14 +2591,7 @@
     const c = (state.customers || []).find(x => x.id === custId);
     if (!c) return;
     switchTab('enquiries');
-    openEnquiryModal();
-    document.getElementById('enqClientName').value = c.contactName || '';
-    document.getElementById('enqCompany').value = c.company || '';
-    document.getElementById('enqEmail').value = c.email || '';
-    document.getElementById('enqPhone').value = c.phone || '';
-    if (c.notes) {
-      document.getElementById('enqRequirement').value = c.notes;
-    }
+    openEnquiryModal('', c);
   }
 
   /* JSON Exports & Restore */
