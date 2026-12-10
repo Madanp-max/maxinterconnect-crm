@@ -201,10 +201,21 @@
   .totals-row.grand { border-top: 1px solid #cbd5e1; margin-top: 6px; padding-top: 8px; font-weight: 700; font-size: 15px; color: var(--primary); }
 
   /* Quote Print Document */
-  .quote-doc { padding: 10px; color: #0f172a; }
-  .quote-doc-head { display: flex; justify-content: space-between; border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 18px; }
+  .quote-doc { padding: 12px; color: #0f172a; }
+  .quote-doc-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    border-bottom: 2px solid var(--primary); padding-bottom: 14px; margin-bottom: 16px;
+  }
+  .quote-doc-subbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #f1f5f9; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+  }
   .quote-doc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
-  .info-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
+  .info-box { background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; line-height: 1.5; }
+  .quote-doc-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); margin-bottom: 16px; font-size: 12.5px; }
+  .quote-doc-table th { background: #f8fafc; color: #334155; font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .quote-doc-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 
 
   .user-pill {
@@ -270,9 +281,17 @@
   .toast.show { opacity: 1; transform: translateY(0); }
 
   @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff !important; }
     body * { visibility: hidden; }
+    #previewModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+    #previewModal .modal { box-shadow: none !important; max-width: 100% !important; max-height: none !important; overflow: visible !important; }
     #printArea, #printArea * { visibility: visible; }
-    #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+    #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 0 !important; }
+    .info-box, .quote-doc-subbar, .totals-box, .quote-doc-table th {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
     .no-print { display: none !important; }
   }
 </style>
@@ -645,6 +664,10 @@
             <option>Expired</option>
           </select>
         </div>
+        <div class="form-group full">
+          <label>Customer Address</label>
+          <input type="text" id="qtAddress" placeholder="Billing / shipping address (auto-filled from Customer Database)">
+        </div>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -655,11 +678,14 @@
         <table class="items-table">
           <thead>
             <tr>
-              <th style="width:45%;">Item / Part Description</th>
-              <th style="width:15%;">Qty</th>
-              <th style="width:20%;">Unit Price (₹)</th>
-              <th style="width:15%;">Line Total</th>
-              <th style="width:5%;"></th>
+              <th style="width:16%;">Part Number</th>
+              <th style="width:28%;">Item / Part Description</th>
+              <th style="width:13%;">Lead Time</th>
+              <th style="width:11%;">UOM</th>
+              <th style="width:10%;">Qty</th>
+              <th style="width:12%;">Unit Price (₹)</th>
+              <th style="width:10%;">Line Total</th>
+              <th style="width:4%;"></th>
             </tr>
           </thead>
           <tbody id="qtItemsTbody"></tbody>
@@ -1068,6 +1094,14 @@
               <option value="false">Disabled</option>
             </select>
           </div>
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input type="email" id="usrEmail" placeholder="e.g. priya@maxinterconnect.com">
+          </div>
+          <div class="form-group">
+            <label>Contact Phone</label>
+            <input type="tel" id="usrPhone" placeholder="e.g. +91 98450 00000">
+          </div>
           <div class="form-group full">
             <label id="usrPasswordLabel">Password *</label>
             <input type="password" id="usrPassword" placeholder="Set login password (min 6 chars)">
@@ -1203,26 +1237,30 @@
       {
         id: 'QT-2026-001',
         enquiryId: 'ENQ-1001',
+        customerId: 'CUST-101',
         clientName: 'Vikramaditya Rao',
         company: 'VoltEdge Mobility Ltd',
         email: 'v.rao@voltedge.in',
+        address: 'Plot 18, Bommasandra Industrial Area, Bengaluru, KA 560099',
         issueDate: addDaysISO(-4),
         validUntil: addDaysISO(26),
         status: 'Sent',
         discount: 25000,
         taxRate: 18,
-        notes: 'Lead time: 3-4 weeks from PO approval. 50% advance, 50% prior to dispatch. EXW Bengaluru.',
+        notes: '50% advance, 50% prior to dispatch. EXW Bengaluru.',
         items: [
-          { desc: 'HV Shielded Orange Cable Harness 35 sq.mm w/ HVIL Connector', qty: 250, unitPrice: 4400 },
-          { desc: 'Custom Tin-Plated Copper Laminated Busbar Set', qty: 250, unitPrice: 1400 }
+          { partNumber: 'MI-HV35-01', desc: 'HV Shielded Orange Cable Harness 35 sq.mm w/ HVIL Connector', leadTime: '3-4 Weeks', uom: 'PC', qty: 250, unitPrice: 4400 },
+          { partNumber: 'MI-BB-104', desc: 'Custom Tin-Plated Copper Laminated Busbar Set', leadTime: '3-4 Weeks', uom: 'PAC', qty: 250, unitPrice: 1400 }
         ]
       },
       {
         id: 'QT-2026-002',
         enquiryId: 'ENQ-1004',
+        customerId: 'CUST-104',
         clientName: 'Meera Krishnan',
         company: 'MedPulse Diagnostics',
         email: 'm.krishnan@medpulse.org',
+        address: 'Electronics City Phase I, Bengaluru, KA 560100',
         issueDate: addDaysISO(-8),
         validUntil: addDaysISO(22),
         status: 'Accepted',
@@ -1230,7 +1268,7 @@
         taxRate: 18,
         notes: 'ISO 13485 compliant lot traceability certificates included with shipment.',
         items: [
-          { desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', qty: 200, unitPrice: 3680 }
+          { partNumber: 'MI-MED-12P', desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', leadTime: '2-3 Weeks', uom: 'PC', qty: 200, unitPrice: 3680 }
         ]
       }
     ],
@@ -1771,6 +1809,7 @@
     document.getElementById('qtClientName').value = c.contactName || '';
     document.getElementById('qtCompany').value = c.company || '';
     document.getElementById('qtEmail').value = c.email || '';
+    document.getElementById('qtAddress').value = c.address || '';
     const notesEl = document.getElementById('qtNotes');
     if (c.paymentTerms && notesEl && !notesEl.value.includes(c.paymentTerms)) {
       const baseNote = notesEl.value.trim();
@@ -1794,6 +1833,7 @@ Payment Terms: ${c.paymentTerms}` : `Payment Terms: ${c.paymentTerms}`;
         email: e.email,
         contactName: e.clientName
       });
+      document.getElementById('qtAddress').value = (matchedCust && matchedCust.address) ? matchedCust.address : '';
       const custId = matchedCust ? matchedCust.id : (e.customerId || '');
       document.getElementById('qtCustomerId').value = custId;
       populateCustomerSelect('qtCustomerSelect', custId);
@@ -1831,13 +1871,21 @@ Payment Terms: ${c.paymentTerms}` : `Payment Terms: ${c.paymentTerms}`;
       document.getElementById('qtClientName').value = qt.clientName;
       document.getElementById('qtCompany').value = qt.company;
       document.getElementById('qtEmail').value = qt.email || '';
+      document.getElementById('qtAddress').value = qt.address || (matchedCust && matchedCust.address) || '';
       document.getElementById('qtIssueDate').value = qt.issueDate;
       document.getElementById('qtValidUntil').value = qt.validUntil;
       document.getElementById('qtStatus').value = qt.status;
       document.getElementById('qtDiscount').value = qt.discount || 0;
       document.getElementById('qtTaxRate').value = qt.taxRate ?? 18;
       document.getElementById('qtNotes').value = qt.notes || '';
-      (qt.items || []).forEach(it => addQuoteLineRow(it.desc, it.qty, it.unitPrice));
+      (qt.items || []).forEach(it => addQuoteLineRow({
+        partNumber: it.partNumber || '',
+        desc: it.desc || '',
+        leadTime: it.leadTime || '',
+        uom: it.uom || 'PC',
+        qty: it.qty ?? 1,
+        unitPrice: it.unitPrice ?? 0
+      }));
     } else {
       const matchedCust = fromEnquiry ? findMatchingCustomer({
         customerId: fromEnquiry.customerId || '',
@@ -1854,29 +1902,51 @@ Payment Terms: ${c.paymentTerms}` : `Payment Terms: ${c.paymentTerms}`;
       document.getElementById('qtClientName').value = fromEnquiry ? fromEnquiry.clientName : (matchedCust ? (matchedCust.contactName || '') : '');
       document.getElementById('qtCompany').value = fromEnquiry ? fromEnquiry.company : (matchedCust ? (matchedCust.company || '') : '');
       document.getElementById('qtEmail').value = fromEnquiry ? (fromEnquiry.email || '') : (matchedCust ? (matchedCust.email || '') : '');
+      document.getElementById('qtAddress').value = (matchedCust && matchedCust.address) ? matchedCust.address : '';
       document.getElementById('qtIssueDate').value = todayISO();
       document.getElementById('qtValidUntil').value = addDaysISO(30);
       document.getElementById('qtStatus').value = 'Draft';
       document.getElementById('qtDiscount').value = 0;
       document.getElementById('qtTaxRate').value = 18;
-      const baseNotes = 'Lead time: 2-3 weeks from PO. Prices EXW Max Interconnect facility.';
+      const baseNotes = 'Prices EXW Max Interconnect facility.';
       document.getElementById('qtNotes').value = (matchedCust && matchedCust.paymentTerms)
         ? `${baseNotes}
 Payment Terms: ${matchedCust.paymentTerms}`
         : baseNotes;
-      addQuoteLineRow(fromEnquiry ? fromEnquiry.requirement : '', 1, fromEnquiry ? (fromEnquiry.estValue || 0) : 0);
+      addQuoteLineRow({
+        partNumber: '',
+        desc: fromEnquiry ? fromEnquiry.requirement : '',
+        leadTime: '2-3 Weeks',
+        uom: 'PC',
+        qty: 1,
+        unitPrice: fromEnquiry ? (fromEnquiry.estValue || 0) : 0
+      });
     }
     recalcQuoteTotals();
     openModal('quotationModal');
   }
 
-  function addQuoteLineRow(desc = '', qty = 1, unitPrice = 0) {
+  function addQuoteLineRow(itemData = {}, legacyQty = 1, legacyPrice = 0) {
+    const data = (typeof itemData === 'object' && itemData !== null)
+      ? itemData
+      : { partNumber: '', desc: String(itemData || ''), leadTime: '', uom: 'PC', qty: legacyQty, unitPrice: legacyPrice };
+    const uomVal = ['MTR', 'PC', 'EU', 'PAC'].includes(data.uom) ? data.uom : 'PC';
     const tbody = document.getElementById('qtItemsTbody');
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><input type="text" class="li-desc" value="${esc(desc)}" placeholder="Part number / cable assembly spec"></td>
-      <td><input type="number" class="li-qty" value="${qty}" min="1" step="1" oninput="recalcQuoteTotals()"></td>
-      <td><input type="number" class="li-price" value="${unitPrice}" min="0" step="0.01" oninput="recalcQuoteTotals()"></td>
+      <td><input type="text" class="li-part" value="${esc(data.partNumber || '')}" placeholder="Part #"></td>
+      <td><input type="text" class="li-desc" value="${esc(data.desc || '')}" placeholder="Cable assembly / connector spec"></td>
+      <td><input type="text" class="li-lead" value="${esc(data.leadTime || '')}" placeholder="e.g. 2-3 Wks"></td>
+      <td>
+        <select class="li-uom" style="width:100%;padding:7px 6px;">
+          <option value="MTR" ${uomVal === 'MTR' ? 'selected' : ''}>MTR</option>
+          <option value="PC" ${uomVal === 'PC' ? 'selected' : ''}>PC</option>
+          <option value="EU" ${uomVal === 'EU' ? 'selected' : ''}>EU</option>
+          <option value="PAC" ${uomVal === 'PAC' ? 'selected' : ''}>PAC</option>
+        </select>
+      </td>
+      <td><input type="number" class="li-qty" value="${data.qty ?? 1}" min="1" step="1" oninput="recalcQuoteTotals()"></td>
+      <td><input type="number" class="li-price" value="${data.unitPrice ?? 0}" min="0" step="0.01" oninput="recalcQuoteTotals()"></td>
       <td class="li-total" style="font-weight:600;white-space:nowrap;">₹0.00</td>
       <td><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" onclick="this.closest('tr').remove();recalcQuoteTotals();">&times;</button></td>
     `;
@@ -1913,13 +1983,16 @@ Payment Terms: ${matchedCust.paymentTerms}`
     }
     const items = [];
     document.querySelectorAll('#qtItemsTbody tr').forEach(tr => {
+      const partNumber = (tr.querySelector('.li-part')?.value || '').trim();
       const desc = tr.querySelector('.li-desc').value.trim();
+      const leadTime = (tr.querySelector('.li-lead')?.value || '').trim();
+      const uom = (tr.querySelector('.li-uom')?.value || 'PC').trim();
       const qty = parseFloat(tr.querySelector('.li-qty').value) || 0;
       const unitPrice = parseFloat(tr.querySelector('.li-price').value) || 0;
-      if (desc) items.push({ desc, qty, unitPrice });
+      if (desc || partNumber) items.push({ partNumber, desc, leadTime, uom, qty, unitPrice });
     });
     if (!items.length) {
-      alert('Please add at least one line item with a description.');
+      alert('Please add at least one line item with a description or part number.');
       return;
     }
 
@@ -1927,12 +2000,24 @@ Payment Terms: ${matchedCust.paymentTerms}`
     const enquiryId = document.getElementById('qtEnquiryId').value;
     const customerId = document.getElementById('qtCustomerSelect').value || document.getElementById('qtCustomerId').value || '';
     const status = document.getElementById('qtStatus').value;
+    const activeUserObj = currentSessionUser
+      ? ((state.users || []).find(u => u.id === currentSessionUser.id) || currentSessionUser)
+      : null;
+    const preparedByInfo = activeUserObj ? {
+      id: activeUserObj.id || '',
+      fullName: activeUserObj.fullName || activeUserObj.username || '',
+      username: activeUserObj.username || '',
+      email: activeUserObj.email || '',
+      phone: activeUserObj.phone || ''
+    } : null;
+
     const payload = {
       customerId,
       enquiryId,
       clientName,
       company,
       email: document.getElementById('qtEmail').value.trim(),
+      address: document.getElementById('qtAddress').value.trim(),
       issueDate: document.getElementById('qtIssueDate').value,
       validUntil: document.getElementById('qtValidUntil').value,
       status,
@@ -1950,6 +2035,7 @@ Payment Terms: ${matchedCust.paymentTerms}`
         state.quotations[idx] = {
           ...state.quotations[idx],
           ...payload,
+          preparedBy: preparedByInfo || state.quotations[idx].preparedBy || null,
           createdBy: state.quotations[idx].createdBy || actor,
           updatedBy: actor,
           updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
@@ -1968,6 +2054,7 @@ Payment Terms: ${matchedCust.paymentTerms}`
       state.quotations.unshift({
         id: finalQuoteId,
         ...payload,
+        preparedBy: preparedByInfo,
         createdBy: actor,
         updatedBy: actor,
         updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
@@ -1999,68 +2086,113 @@ Payment Terms: ${matchedCust.paymentTerms}`
   }
 
   /* Quote Print & Email */
+  function resolveQuotationPreparer(qt) {
+    const activeObj = currentSessionUser
+      ? ((state.users || []).find(u => u.id === currentSessionUser.id) || currentSessionUser)
+      : null;
+    const stored = qt.preparedBy || {};
+    const matchedUser = stored.id
+      ? (state.users || []).find(u => u.id === stored.id)
+      : ((state.users || []).find(u => u.username && (stored.username === u.username || String(qt.updatedBy || qt.createdBy || '').includes('@' + u.username))) || activeObj);
+    const fullName = stored.fullName || (matchedUser && matchedUser.fullName) || (activeObj && activeObj.fullName) || `${state.company.name || 'Max Interconnect'} Sales Representative`;
+    const email = stored.email || (matchedUser && matchedUser.email) || state.company.email || '';
+    const phone = stored.phone || (matchedUser && matchedUser.phone) || state.company.phone || '';
+    return { fullName, email, phone };
+  }
+
   function openQuotePreview(id) {
     const qt = state.quotations.find(x => x.id === id);
     if (!qt) return;
     previewQuoteObj = qt;
     const fin = calcQuoteFinancials(qt);
     const c = state.company;
+    const matchedCust = findMatchingCustomer({
+      customerId: qt.customerId || '',
+      company: qt.company,
+      email: qt.email,
+      contactName: qt.clientName
+    });
+    const custAddress = (qt.address || (matchedCust && matchedCust.address) || '').trim();
+    const custPhone = (matchedCust && matchedCust.phone) ? matchedCust.phone : '';
+    const custTaxId = (matchedCust && matchedCust.taxId) ? matchedCust.taxId : '';
+    const preparer = resolveQuotationPreparer(qt);
 
     document.getElementById('printArea').innerHTML = `
       <div class="quote-doc">
         <div class="quote-doc-head">
-          <div style="display:flex;gap:14px;align-items:flex-start;">
-            ${c.logoDataUrl ? `<img src="${c.logoDataUrl}" alt="${esc(c.name)} Logo" style="max-height:64px;max-width:140px;object-fit:contain;border-radius:6px;">` : ''}
-            <div>
-              <h2 style="color:var(--primary);font-size:22px;">${esc(c.name)}</h2>
-              <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
-              <div style="font-size:12px;margin-top:4px;">${esc(c.address)}</div>
-              <div style="font-size:12px;">Email: ${esc(c.email)} | Tel: ${esc(c.phone)} | Tax ID: ${esc(c.taxId)}</div>
+          <div style="flex:1;padding-right:16px;">
+            <h2 style="color:var(--primary);font-size:22px;margin-bottom:2px;">${esc(c.name)}</h2>
+            <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
+            <div style="font-size:12px;margin-top:5px;">${esc(c.address)}</div>
+            <div style="font-size:12px;margin-top:2px;">
+              ${c.email ? `Email: ${esc(c.email)}` : ''}${c.phone ? ` | Tel: ${esc(c.phone)}` : ''}${c.taxId ? ` | GSTIN / Tax ID: ${esc(c.taxId)}` : ''}
             </div>
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:20px;font-weight:800;color:var(--primary);">QUOTATION</div>
-            <div><strong>Quote #:</strong> ${esc(qt.id)}</div>
-            <div><strong>Issue Date:</strong> ${esc(qt.issueDate)}</div>
-            <div><strong>Valid Until:</strong> ${esc(qt.validUntil)}</div>
-            ${qt.enquiryId ? `<div><strong>Ref Enquiry:</strong> ${esc(qt.enquiryId)}</div>` : ''}
+          <div style="text-align:right;flex-shrink:0;">
+            ${c.logoDataUrl
+              ? `<img src="${c.logoDataUrl}" alt="${esc(c.name)} Logo" style="max-height:74px;max-width:170px;object-fit:contain;border-radius:6px;">`
+              : `<div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:22px;">${esc(getCompanyInitials(c.name))}</div>`}
           </div>
         </div>
+
+        <div class="quote-doc-subbar">
+          <div style="font-size:18px;font-weight:800;color:var(--primary);letter-spacing:0.4px;">QUOTATION</div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+            <span><strong>Quote #:</strong> ${esc(qt.id)}</span>
+            <span><strong>Issue Date:</strong> ${esc(qt.issueDate)}</span>
+            <span><strong>Valid Until:</strong> ${esc(qt.validUntil)}</span>
+            ${qt.enquiryId ? `<span><strong>Ref Enquiry:</strong> ${esc(qt.enquiryId)}</span>` : ''}
+          </div>
+        </div>
+
         <div class="quote-doc-meta">
           <div class="info-box">
-            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;">Prepared For</div>
-            <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(qt.company)}</div>
-            <div>Attn: ${esc(qt.clientName)}</div>
-            <div>${esc(qt.email || '')}</div>
+            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;letter-spacing:0.4px;">Customer Details</div>
+            <div style="font-weight:700;font-size:15px;margin-top:3px;">${esc(qt.company)}</div>
+            <div><strong>Attn:</strong> ${esc(qt.clientName)}</div>
+            ${custAddress ? `<div style="margin-top:2px;"><strong>Address:</strong> ${esc(custAddress)}</div>` : ''}
+            ${qt.email ? `<div><strong>Email:</strong> ${esc(qt.email)}</div>` : ''}
+            ${custPhone ? `<div><strong>Phone:</strong> ${esc(custPhone)}</div>` : ''}
+            ${custTaxId ? `<div><strong>GSTIN / Tax ID:</strong> ${esc(custTaxId)}</div>` : ''}
           </div>
           <div class="info-box">
-            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;">Prepared By</div>
-            <div style="font-weight:700;font-size:15px;margin-top:2px;">${esc(c.name)} Sales Desk</div>
-            <div>Status: <strong>${esc(qt.status)}</strong></div>
+            <div style="font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;letter-spacing:0.4px;">Prepared By</div>
+            <div style="font-weight:700;font-size:15px;margin-top:3px;">${esc(preparer.fullName)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(c.name)}</div>
+            ${preparer.email ? `<div style="margin-top:3px;"><strong>Email:</strong> ${esc(preparer.email)}</div>` : ''}
+            ${preparer.phone ? `<div><strong>Contact:</strong> ${esc(preparer.phone)}</div>` : ''}
           </div>
         </div>
-        <table style="border:1px solid var(--border);margin-bottom:16px;">
+
+        <table class="quote-doc-table">
           <thead>
             <tr>
-              <th>#</th>
-              <th>Description</th>
-              <th style="text-align:right;">Qty</th>
-              <th style="text-align:right;">Unit Price</th>
-              <th style="text-align:right;">Total</th>
+              <th style="width:4%;">#</th>
+              <th style="width:14%;">Part Number</th>
+              <th style="width:31%;">Description</th>
+              <th style="width:12%;">Lead Time</th>
+              <th style="width:7%;text-align:center;">UOM</th>
+              <th style="width:8%;text-align:right;">Qty</th>
+              <th style="width:12%;text-align:right;">Unit Price</th>
+              <th style="width:12%;text-align:right;">Total</th>
             </tr>
           </thead>
           <tbody>
             ${qt.items.map((it, idx) => `
               <tr>
                 <td>${idx + 1}</td>
+                <td style="font-weight:600;white-space:nowrap;">${esc(it.partNumber || '-')}</td>
                 <td>${esc(it.desc)}</td>
+                <td style="white-space:nowrap;">${esc(it.leadTime || '-')}</td>
+                <td style="text-align:center;font-weight:600;">${esc(it.uom || 'PC')}</td>
                 <td style="text-align:right;">${it.qty}</td>
-                <td style="text-align:right;">${fmtMoney(it.unitPrice)}</td>
-                <td style="text-align:right;font-weight:600;">${fmtMoney(it.qty * it.unitPrice)}</td>
+                <td style="text-align:right;white-space:nowrap;">${fmtMoney(it.unitPrice)}</td>
+                <td style="text-align:right;font-weight:600;white-space:nowrap;">${fmtMoney(it.qty * it.unitPrice)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
+
         <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;">
           <div style="flex:1;min-width:240px;font-size:12px;color:#334155;">
             <strong>Terms &amp; Conditions:</strong>
@@ -2082,8 +2214,14 @@ Payment Terms: ${matchedCust.paymentTerms}`
     if (!previewQuoteObj) return;
     const qt = previewQuoteObj;
     const fin = calcQuoteFinancials(qt);
-    const lines = qt.items.map((it, i) => `${i + 1}. ${it.desc} — Qty: ${it.qty} x ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.qty * it.unitPrice)}`).join('\n');
-    const text = `Subject: Quotation ${qt.id} from ${state.company.name} — ${qt.company}\n\nDear ${qt.clientName},\n\nThank you for your enquiry${qt.enquiryId ? ' (' + qt.enquiryId + ')' : ''}. Please find below our quotation summary from ${state.company.name}:\n\nQuote #: ${qt.id}\nValid Until: ${qt.validUntil}\n\nItems:\n${lines}\n\nGrand Total (incl. tax): ${fmtMoney(fin.grandTotal)}\n\nNotes: ${qt.notes || ''}\n\nBest regards,\nSales Team — ${state.company.name}\n${state.company.email} | ${state.company.phone}`;
+    const preparer = resolveQuotationPreparer(qt);
+    const lines = qt.items.map((it, i) => {
+      const pn = it.partNumber ? `[${it.partNumber}] ` : '';
+      const lt = it.leadTime ? ` | Lead Time: ${it.leadTime}` : '';
+      const uom = it.uom || 'PC';
+      return `${i + 1}. ${pn}${it.desc}${lt} — Qty: ${it.qty} ${uom} x ${fmtMoney(it.unitPrice)} = ${fmtMoney(it.qty * it.unitPrice)}`;
+    }).join('\n');
+    const text = `Subject: Quotation ${qt.id} from ${state.company.name} — ${qt.company}\n\nDear ${qt.clientName},\n\nThank you for your enquiry${qt.enquiryId ? ' (' + qt.enquiryId + ')' : ''}. Please find below our quotation summary from ${state.company.name}:\n\nQuote #: ${qt.id}\nValid Until: ${qt.validUntil}\n\nItems:\n${lines}\n\nGrand Total (incl. tax): ${fmtMoney(fin.grandTotal)}\n\nNotes: ${qt.notes || ''}\n\nBest regards,\n${preparer.fullName}\n${state.company.name}\n${preparer.email}${preparer.phone ? ' | ' + preparer.phone : ''}`;
     navigator.clipboard.writeText(text).then(() => showToast('Quotation email copied to clipboard!'));
   }
 
@@ -3249,6 +3387,8 @@ Payment Terms: ${matchedCust.paymentTerms}`
     document.getElementById('usrUsername').value = '';
     document.getElementById('usrRole').value = 'Sales';
     document.getElementById('usrActive').value = 'true';
+    document.getElementById('usrEmail').value = '';
+    document.getElementById('usrPhone').value = '';
     document.getElementById('usrPassword').value = '';
     document.getElementById('usrPasswordLabel').textContent = 'Password *';
   }
@@ -3262,6 +3402,8 @@ Payment Terms: ${matchedCust.paymentTerms}`
     document.getElementById('usrUsername').value = u.username || '';
     document.getElementById('usrRole').value = u.role || 'Sales';
     document.getElementById('usrActive').value = u.active === false ? 'false' : 'true';
+    document.getElementById('usrEmail').value = u.email || '';
+    document.getElementById('usrPhone').value = u.phone || '';
     document.getElementById('usrPassword').value = '';
     document.getElementById('usrPasswordLabel').textContent = 'New Password (leave blank to keep existing)';
   }
@@ -3274,6 +3416,8 @@ Payment Terms: ${matchedCust.paymentTerms}`
     const username = document.getElementById('usrUsername').value.trim();
     const role = document.getElementById('usrRole').value;
     const active = document.getElementById('usrActive').value === 'true';
+    const email = document.getElementById('usrEmail').value.trim();
+    const phone = document.getElementById('usrPhone').value.trim();
     const password = document.getElementById('usrPassword').value;
 
     if (!fullName || !username) {
@@ -3303,7 +3447,9 @@ Payment Terms: ${matchedCust.paymentTerms}`
         fullName,
         username,
         role,
-        active
+        active,
+        email,
+        phone
       };
       if (password) {
         updated.passwordHash = await hashCredential(password);
@@ -3327,6 +3473,8 @@ Payment Terms: ${matchedCust.paymentTerms}`
         username,
         role,
         active,
+        email,
+        phone,
         passwordHash: await hashCredential(password),
         lastLogin: ''
       };
