@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T18:07:57.577Z",
+  "updatedAt": "2026-12-10T18:16:45.052Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -39,43 +39,7 @@
       "updatedAt": "12/10/26, 11:37 PM"
     }
   ],
-  "quotations": [
-    {
-      "id": "MIQ-202612006",
-      "customerId": "CUST-101",
-      "enquiryId": "MI-ENQ1008",
-      "clientName": "Dhandapani",
-      "company": "KONNECTRONICS",
-      "email": "dhandapani@konnectronics.in",
-      "address": "4, 2nd Cross , 4th Main 4th Stage, West Of Chord Road, Rajaji Nagar Industrial Town, Bengaluru, Karnataka 560044",
-      "issueDate": "2026-12-10",
-      "validUntil": "2027-01-09",
-      "status": "Draft",
-      "discount": 0,
-      "taxRate": 18,
-      "notes": "Prices EXW Max Interconnect facility.\nPayment Terms: 100% Advance",
-      "items": [
-        {
-          "partNumber": "",
-          "desc": "FO Cable Assy-ODVA",
-          "leadTime": "2-3 Weeks",
-          "uom": "PC",
-          "qty": 10,
-          "unitPrice": 11800
-        }
-      ],
-      "preparedBy": {
-        "id": "USR-001",
-        "fullName": "System Administrator",
-        "username": "admin",
-        "email": "",
-        "phone": ""
-      },
-      "createdBy": "System Administrator (@admin)",
-      "updatedBy": "System Administrator (@admin)",
-      "updatedAt": "12/10/26, 11:37 PM"
-    }
-  ],
+  "quotations": [],
   "customers": [
     {
       "id": "CUST-101",
@@ -125,6 +89,16 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796926604620-425",
+      "timestamp": "12/10/26, 11:46 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted quotation",
+      "targetType": "Quotation",
+      "targetId": "MIQ-202612006",
+      "detail": ""
+    },
     {
       "id": "LOG-1796926077070-565",
       "timestamp": "12/10/26, 11:37 PM",
