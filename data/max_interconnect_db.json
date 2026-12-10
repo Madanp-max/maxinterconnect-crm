@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T17:31:53.176Z",
+  "updatedAt": "2026-12-10T17:33:10.039Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -14,7 +14,7 @@
     "customerPrefix": "CUST-",
     "enquiryNextSeq": 1006,
     "enquiryPadWidth": 1,
-    "quotationNextSeq": 3,
+    "quotationNextSeq": 4,
     "quotationPadWidth": 3,
     "customerNextSeq": 105,
     "customerPadWidth": 1
@@ -32,14 +32,39 @@
       "priority": "Medium",
       "estValue": 0,
       "followUp": "2026-12-12",
-      "status": "New",
+      "status": "Quoted",
       "requirement": "FO cable Assembly - ODVA",
       "createdBy": "Madan (@madan)",
       "updatedBy": "Madan (@madan)",
       "updatedAt": "12/10/26, 11:01 PM"
     }
   ],
-  "quotations": [],
+  "quotations": [
+    {
+      "id": "MI-QT-2026-003",
+      "customerId": "CUST-101",
+      "enquiryId": "ENQ-1005",
+      "clientName": "Dhandapani",
+      "company": "KONNECTRONICS",
+      "email": "dhandapani@konnectronics.in",
+      "issueDate": "2026-12-10",
+      "validUntil": "2027-01-09",
+      "status": "Draft",
+      "discount": 0,
+      "taxRate": 18,
+      "notes": "Lead time: 2-3 weeks from PO. \nPrices EXW Max Interconnect facility.\nPayment Terms: 100% Advance",
+      "items": [
+        {
+          "desc": "FO cable Assembly - ODVA",
+          "qty": 10,
+          "unitPrice": 11500
+        }
+      ],
+      "createdBy": "Madan (@madan)",
+      "updatedBy": "Madan (@madan)",
+      "updatedAt": "12/10/26, 11:03 PM"
+    }
+  ],
   "customers": [
     {
       "id": "CUST-101",
@@ -89,6 +114,16 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796923989621-473",
+      "timestamp": "12/10/26, 11:03 PM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "created quotation",
+      "targetType": "Quotation",
+      "targetId": "MI-QT-2026-003",
+      "detail": "KONNECTRONICS (Draft)"
+    },
     {
       "id": "LOG-1796923912742-846",
       "timestamp": "12/10/26, 11:01 PM",
