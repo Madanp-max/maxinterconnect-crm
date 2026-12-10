@@ -357,7 +357,6 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabEnquiriesBtn" onclick="switchTab('enquiries')">Sales Enquiries (<span id="countEnquiries">0</span>)</button>
       <button class="tab-btn" id="tabQuotationsBtn" onclick="switchTab('quotations')">Quotations (<span id="countQuotations">0</span>)</button>
-      <button class="tab-btn" id="tabCustomersBtn" onclick="switchTab('customers')">Customers (<span id="countCustomers">0</span>)</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-light btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
@@ -442,74 +441,6 @@
           </tr>
         </thead>
         <tbody id="quotationsTbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Customers Database View -->
-  <section id="customersSection" style="display:none;">
-    <div class="funnel-card" id="custQuoteSummaryCard">
-      <div class="funnel-header">
-        <span>Customer-Wise Quotation Summary Report</span>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span id="custQuoteSummaryMeta" style="color:var(--muted);font-weight:500;font-size:12px;"></span>
-          <button type="button" class="btn btn-light btn-sm" onclick="exportCustomerQuoteSummaryCSV()">Export Report CSV</button>
-        </div>
-      </div>
-      <div class="table-card" style="box-shadow:none;margin-top:8px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Customer / Company</th>
-              <th>Total Quotes</th>
-              <th>Draft</th>
-              <th>Sent</th>
-              <th>Accepted (Won)</th>
-              <th>Rejected / Expired</th>
-              <th>Quoted Value (All)</th>
-              <th>Accepted Value</th>
-              <th>Win Rate</th>
-            </tr>
-          </thead>
-          <tbody id="custQuoteSummaryTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <input type="text" class="search-input" id="custSearch" placeholder="Search customer ID, company, contact, GSTIN, city..." oninput="renderCustomers()">
-      <select id="custCategoryFilter" onchange="renderCustomers()">
-        <option value="ALL">All Segments</option>
-        <option value="EV & Mobility">EV &amp; Mobility</option>
-        <option value="Aerospace & Defense">Aerospace &amp; Defense</option>
-        <option value="Industrial & Robotics">Industrial &amp; Robotics</option>
-        <option value="Medical Devices">Medical Devices</option>
-        <option value="Telecom & RF">Telecom &amp; RF</option>
-        <option value="General">General</option>
-      </select>
-      <select id="custStatusFilter" onchange="renderCustomers()">
-        <option value="ALL">All Account Statuses</option>
-        <option value="Active">Active</option>
-        <option value="Prospect">Prospect</option>
-        <option value="Inactive">Inactive</option>
-      </select>
-    </div>
-    <div class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Customer ID</th>
-            <th>Company / Account</th>
-            <th>Primary Contact</th>
-            <th>Phone &amp; Email</th>
-            <th>Segment</th>
-            <th>GSTIN / Tax ID</th>
-            <th>Payment Terms</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="customersTbody"></tbody>
       </table>
     </div>
   </section>
@@ -687,80 +618,6 @@
     <div class="modal-footer">
       <button class="btn btn-light" onclick="closeModal('quotationModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveQuotation()">Save Quotation</button>
-    </div>
-  </div>
-</div>
-
-<!-- Customer Database Modal -->
-<div class="modal-backdrop" id="customerModal">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h3 id="custModalTitle">Add Customer to Database</h3>
-      <button class="close-btn" onclick="closeModal('customerModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="custEditId">
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Company / Organization Name *</label>
-          <input type="text" id="custCompany" placeholder="e.g. VoltEdge Mobility Ltd">
-        </div>
-        <div class="form-group">
-          <label>Primary Contact Name *</label>
-          <input type="text" id="custContactName" placeholder="e.g. Vikramaditya Rao">
-        </div>
-        <div class="form-group">
-          <label>Designation / Role</label>
-          <input type="text" id="custDesignation" placeholder="e.g. VP Procurement / Lead Engineer">
-        </div>
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="custEmail" placeholder="procurement@company.com">
-        </div>
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="tel" id="custPhone" placeholder="+91 98450 11223">
-        </div>
-        <div class="form-group">
-          <label>Industry Segment</label>
-          <select id="custSegment">
-            <option>EV &amp; Mobility</option>
-            <option>Aerospace &amp; Defense</option>
-            <option>Industrial &amp; Robotics</option>
-            <option>Medical Devices</option>
-            <option>Telecom &amp; RF</option>
-            <option>General</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>GSTIN / Tax ID</label>
-          <input type="text" id="custTaxId" placeholder="e.g. 29AABCV9012K1Z2">
-        </div>
-        <div class="form-group">
-          <label>Payment Terms</label>
-          <input type="text" id="custPaymentTerms" placeholder="e.g. Net 30 / 50% Advance">
-        </div>
-        <div class="form-group">
-          <label>Account Status</label>
-          <select id="custStatus">
-            <option>Active</option>
-            <option>Prospect</option>
-            <option>Inactive</option>
-          </select>
-        </div>
-        <div class="form-group full">
-          <label>Billing / Shipping Address</label>
-          <textarea id="custAddress" rows="2" placeholder="Street address, industrial estate, city, state, PIN..."></textarea>
-        </div>
-        <div class="form-group full">
-          <label>Technical &amp; Account Notes</label>
-          <textarea id="custNotes" rows="2" placeholder="Preferred connectors, quality standards, vendor portal details..."></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-light" onclick="closeModal('customerModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
     </div>
   </div>
 </div>
@@ -1186,66 +1043,6 @@
         ]
       }
     ]
-      }
-    ],
-    customers: [
-      {
-        id: 'CUST-101',
-        company: 'VoltEdge Mobility Ltd',
-        contactName: 'Vikramaditya Rao',
-        designation: 'Head of Powertrain Sourcing',
-        email: 'v.rao@voltedge.in',
-        phone: '+91 98450 11223',
-        segment: 'EV & Mobility',
-        taxId: '29AABCV9012K1Z2',
-        paymentTerms: '50% Advance, 50% Prior to Dispatch',
-        status: 'Active',
-        address: 'Plot 18, Bommasandra Industrial Area, Bengaluru, KA 560099',
-        notes: 'Requires PPAP Level 3 documentation and HVIL continuity test reports per harness.'
-      },
-      {
-        id: 'CUST-102',
-        company: 'SkyWave Radar Systems',
-        contactName: 'Ananya Deshmukh',
-        designation: 'RF Engineering Lead',
-        email: 'ananya@skywaveradar.com',
-        phone: '+91 98201 44556',
-        segment: 'Aerospace & Defense',
-        taxId: '27AAICS4410M1Z8',
-        paymentTerms: 'Net 30 Days',
-        status: 'Active',
-        address: 'MIDC Electronics Zone, Mahape, Navi Mumbai, MH 400710',
-        notes: 'Serialized VNA phase and insertion-loss sweep data required up to 18 GHz.'
-      },
-      {
-        id: 'CUST-103',
-        company: 'Kinetix Robotics Pvt Ltd',
-        contactName: 'Karthik Subramanian',
-        designation: 'Hardware Systems Manager',
-        email: 'karthik@kinetixrobo.io',
-        phone: '+91 99001 77889',
-        segment: 'Industrial & Robotics',
-        taxId: '33AABCK7721P1Z4',
-        paymentTerms: 'Net 15 Days',
-        status: 'Prospect',
-        address: 'Guindy Industrial Estate, Chennai, TN 600032',
-        notes: 'Evaluating 10M-cycle drag-chain flex rating for M12 & encoder harnesses.'
-      },
-      {
-        id: 'CUST-104',
-        company: 'MedPulse Diagnostics',
-        contactName: 'Meera Krishnan',
-        designation: 'Supply Chain Manager',
-        email: 'm.krishnan@medpulse.org',
-        phone: '+91 97411 33445',
-        segment: 'Medical Devices',
-        taxId: '29AAICM6104R1Z1',
-        paymentTerms: 'Net 30 Days',
-        status: 'Active',
-        address: 'Electronics City Phase I, Bengaluru, KA 560100',
-        notes: 'ISO 13485 batch traceability and RoHS/REACH declarations mandatory.'
-      }
-    ]
   };
 
   let driveConfig = {
@@ -1264,12 +1061,7 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.enquiries && parsed.quotations) {
-          state = {
-            ...state,
-            ...parsed,
-            company: { ...state.company, ...(parsed.company || {}) },
-            customers: Array.isArray(parsed.customers) ? parsed.customers : state.customers
-          };
+          state = parsed;
         }
       }
     } catch (e) {
@@ -1330,15 +1122,12 @@
     } else {
       headerLogoBox.textContent = getCompanyInitials(cName);
     }
-    if (!Array.isArray(state.customers)) state.customers = [];
     document.getElementById('countEnquiries').textContent = state.enquiries.length;
     document.getElementById('countQuotations').textContent = state.quotations.length;
-    document.getElementById('countCustomers').textContent = state.customers.length;
     renderKPIs();
     renderFunnel();
     renderEnquiries();
     renderQuotations();
-    renderCustomers();
   }
 
   function renderKPIs() {
@@ -1399,20 +1188,15 @@
     activeTab = tab;
     document.getElementById('tabEnquiriesBtn').classList.toggle('active', tab === 'enquiries');
     document.getElementById('tabQuotationsBtn').classList.toggle('active', tab === 'quotations');
-    document.getElementById('tabCustomersBtn').classList.toggle('active', tab === 'customers');
     document.getElementById('enquiriesSection').style.display = tab === 'enquiries' ? 'block' : 'none';
     document.getElementById('quotationsSection').style.display = tab === 'quotations' ? 'block' : 'none';
-    document.getElementById('customersSection').style.display = tab === 'customers' ? 'block' : 'none';
     const primaryBtn = document.getElementById('primaryNewBtn');
     if (tab === 'enquiries') {
       primaryBtn.textContent = '+ New Enquiry';
       primaryBtn.onclick = () => openEnquiryModal();
-    } else if (tab === 'quotations') {
+    } else {
       primaryBtn.textContent = '+ New Quotation';
       primaryBtn.onclick = () => openQuotationModal();
-    } else {
-      primaryBtn.textContent = '+ New Customer';
-      primaryBtn.onclick = () => openCustomerModal();
     }
   }
 
@@ -2070,296 +1854,6 @@
     showToast('Company profile & numbering settings saved.');
   }
 
-  /* Customer Database CRUD */
-  function getNextCustomerId() {
-    const existing = Array.isArray(state.customers) ? state.customers : [];
-    let num = 101 + existing.length;
-    let candidate = `CUST-${num}`;
-    while (existing.some(c => c.id === candidate)) {
-      num += 1;
-      candidate = `CUST-${num}`;
-    }
-    return candidate;
-  }
-
-  function renderCustomers() {
-    const tbody = document.getElementById('customersTbody');
-    if (!tbody) return;
-    const list = Array.isArray(state.customers) ? state.customers : [];
-    const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
-    const seg = document.getElementById('custCategoryFilter')?.value || 'ALL';
-    const st = document.getElementById('custStatusFilter')?.value || 'ALL';
-
-    const filtered = list.filter(c => {
-      if (seg !== 'ALL' && (c.segment || 'General') !== seg) return false;
-      if (st !== 'ALL' && (c.status || 'Active') !== st) return false;
-      if (q) {
-        const hay = `${c.id} ${c.company} ${c.contactName} ${c.email || ''} ${c.phone || ''} ${c.taxId || ''} ${c.address || ''} ${c.segment || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">No matching customer records found.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = filtered.map(c => {
-      const statusVal = c.status || 'Active';
-      const badgeCls = statusVal === 'Active' ? 'b-won' : (statusVal === 'Prospect' ? 'b-quoted' : 'b-lost');
-      return `
-        <tr>
-          <td><strong>${esc(c.id)}</strong></td>
-          <td>
-            <div style="font-weight:600;">${esc(c.company)}</div>
-            ${c.address ? `<div style="font-size:12px;color:var(--muted);max-width:240px;">${esc(c.address)}</div>` : ''}
-            <div class="audit-meta">By ${esc(c.updatedBy || c.createdBy || 'System')}${c.updatedAt ? ' • ' + esc(c.updatedAt) : ''}</div>
-          </td>
-          <td>
-            <div style="font-weight:600;">${esc(c.contactName)}</div>
-            ${c.designation ? `<div style="font-size:12px;color:var(--muted);">${esc(c.designation)}</div>` : ''}
-          </td>
-          <td>
-            <div style="font-size:12px;">${esc(c.phone || '-')}</div>
-            <div style="font-size:12px;color:var(--muted);">${esc(c.email || '-')}</div>
-          </td>
-          <td><span class="badge b-draft">${esc(c.segment || 'General')}</span></td>
-          <td><code>${esc(c.taxId || '-')}</code></td>
-          <td style="font-size:12px;">${esc(c.paymentTerms || '-')}</td>
-          <td><span class="badge ${badgeCls}">${esc(statusVal)}</span></td>
-          <td>
-            <div class="actions-cell">
-              ${canEditData() ? `<button class="btn btn-success btn-sm" onclick="createEnquiryFromCustomer('${esc(c.id)}')" title="Create Enquiry for Customer">+ Enq</button>
-              <button class="btn btn-light btn-sm" onclick="openCustomerModal('${esc(c.id)}')">Edit</button>
-              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteCustomer('${esc(c.id)}')">Del</button>` : '<span style="font-size:12px;color:var(--muted);">View only</span>'}
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-    renderCustomerQuotationSummary();
-  }
-
-  function buildCustomerQuotationSummaryRows() {
-    const customers = Array.isArray(state.customers) ? state.customers : [];
-    const quotes = Array.isArray(state.quotations) ? state.quotations : [];
-    const map = new Map();
-
-    const ensureRow = (companyName, custId = '') => {
-      const key = String(companyName || 'Unnamed Customer').trim().toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, {
-          customerId: custId,
-          company: String(companyName || 'Unnamed Customer').trim(),
-          totalQuotes: 0,
-          draft: 0,
-          sent: 0,
-          accepted: 0,
-          rejectedExpired: 0,
-          quotedValue: 0,
-          acceptedValue: 0
-        });
-      } else if (custId && !map.get(key).customerId) {
-        map.get(key).customerId = custId;
-      }
-      return map.get(key);
-    };
-
-    customers.forEach(c => ensureRow(c.company, c.id));
-
-    quotes.forEach(qt => {
-      const matchedCust = customers.find(c => String(c.company || '').trim().toLowerCase() === String(qt.company || '').trim().toLowerCase());
-      const row = ensureRow(qt.company, matchedCust ? matchedCust.id : '');
-      const fin = calcQuoteFinancials(qt);
-      row.totalQuotes += 1;
-      row.quotedValue += fin.grandTotal;
-      if (qt.status === 'Draft') row.draft += 1;
-      else if (qt.status === 'Sent') row.sent += 1;
-      else if (qt.status === 'Accepted') {
-        row.accepted += 1;
-        row.acceptedValue += fin.grandTotal;
-      } else if (qt.status === 'Rejected' || qt.status === 'Expired') {
-        row.rejectedExpired += 1;
-      }
-    });
-
-    return Array.from(map.values()).sort((a, b) => b.quotedValue - a.quotedValue || b.totalQuotes - a.totalQuotes);
-  }
-
-  function renderCustomerQuotationSummary() {
-    const tbody = document.getElementById('custQuoteSummaryTbody');
-    const meta = document.getElementById('custQuoteSummaryMeta');
-    if (!tbody) return;
-    const rows = buildCustomerQuotationSummaryRows();
-    const totalQuoted = rows.reduce((s, r) => s + r.quotedValue, 0);
-    const totalAccepted = rows.reduce((s, r) => s + r.acceptedValue, 0);
-    const totalCount = rows.reduce((s, r) => s + r.totalQuotes, 0);
-    if (meta) {
-      meta.textContent = `${rows.length} Customers • ${totalCount} Quotes • Total Quoted: ${fmtMoney(totalQuoted)} • Accepted: ${fmtMoney(totalAccepted)}`;
-    }
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No customer quotation data available.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = rows.map(r => {
-      const decided = r.accepted + r.rejectedExpired;
-      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : (r.totalQuotes > 0 ? '0.0%' : '—');
-      return `
-        <tr>
-          <td>
-            <div style="font-weight:600;">${esc(r.company)}</div>
-            ${r.customerId ? `<div style="font-size:11px;color:var(--muted);">${esc(r.customerId)}</div>` : ''}
-          </td>
-          <td><strong>${r.totalQuotes}</strong></td>
-          <td>${r.draft}</td>
-          <td>${r.sent}</td>
-          <td><span class="badge b-won">${r.accepted}</span></td>
-          <td>${r.rejectedExpired}</td>
-          <td style="font-weight:600;">${fmtMoney(r.quotedValue)}</td>
-          <td style="font-weight:700;color:var(--success);">${fmtMoney(r.acceptedValue)}</td>
-          <td>${winRate}</td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function exportCustomerQuoteSummaryCSV() {
-    const rows = buildCustomerQuotationSummaryRows();
-    const csvRows = [
-      ['Customer ID', 'Company', 'Total Quotes', 'Draft', 'Sent', 'Accepted', 'Rejected / Expired', 'Quoted Value', 'Accepted Value', 'Win Rate']
-    ];
-    rows.forEach(r => {
-      const decided = r.accepted + r.rejectedExpired;
-      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : '0.0%';
-      csvRows.push([
-        r.customerId || '',
-        r.company,
-        r.totalQuotes,
-        r.draft,
-        r.sent,
-        r.accepted,
-        r.rejectedExpired,
-        r.quotedValue.toFixed(2),
-        r.acceptedValue.toFixed(2),
-        winRate
-      ]);
-    });
-    const csv = csvRows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
-    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `max_interconnect_customer_quote_summary_${todayISO()}.csv`);
-  }
-
-  function openCustomerModal(editId = '') {
-    document.getElementById('custEditId').value = editId;
-    if (editId) {
-      const c = (state.customers || []).find(x => x.id === editId);
-      if (!c) return;
-      document.getElementById('custModalTitle').textContent = `Edit Customer (${c.id})`;
-      document.getElementById('custCompany').value = c.company || '';
-      document.getElementById('custContactName').value = c.contactName || '';
-      document.getElementById('custDesignation').value = c.designation || '';
-      document.getElementById('custEmail').value = c.email || '';
-      document.getElementById('custPhone').value = c.phone || '';
-      document.getElementById('custSegment').value = c.segment || 'General';
-      document.getElementById('custTaxId').value = c.taxId || '';
-      document.getElementById('custPaymentTerms').value = c.paymentTerms || '';
-      document.getElementById('custStatus').value = c.status || 'Active';
-      document.getElementById('custAddress').value = c.address || '';
-      document.getElementById('custNotes').value = c.notes || '';
-    } else {
-      document.getElementById('custModalTitle').textContent = 'Add Customer to Database';
-      document.getElementById('custCompany').value = '';
-      document.getElementById('custContactName').value = '';
-      document.getElementById('custDesignation').value = '';
-      document.getElementById('custEmail').value = '';
-      document.getElementById('custPhone').value = '';
-      document.getElementById('custSegment').value = 'EV & Mobility';
-      document.getElementById('custTaxId').value = '';
-      document.getElementById('custPaymentTerms').value = 'Net 30 Days';
-      document.getElementById('custStatus').value = 'Active';
-      document.getElementById('custAddress').value = '';
-      document.getElementById('custNotes').value = '';
-    }
-    openModal('customerModal');
-  }
-
-  function saveCustomer() {
-    const company = document.getElementById('custCompany').value.trim();
-    const contactName = document.getElementById('custContactName').value.trim();
-    if (!company || !contactName) {
-      alert('Please enter both Company / Organization Name and Primary Contact Name.');
-      return;
-    }
-    if (!Array.isArray(state.customers)) state.customers = [];
-    const editId = document.getElementById('custEditId').value;
-    const payload = {
-      company,
-      contactName,
-      designation: document.getElementById('custDesignation').value.trim(),
-      email: document.getElementById('custEmail').value.trim(),
-      phone: document.getElementById('custPhone').value.trim(),
-      segment: document.getElementById('custSegment').value,
-      taxId: document.getElementById('custTaxId').value.trim(),
-      paymentTerms: document.getElementById('custPaymentTerms').value.trim(),
-      status: document.getElementById('custStatus').value,
-      address: document.getElementById('custAddress').value.trim(),
-      notes: document.getElementById('custNotes').value.trim()
-    };
-
-    const actor = actorDisplayName();
-    const stamp = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-    if (editId) {
-      const idx = state.customers.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.customers[idx] = {
-          ...state.customers[idx],
-          ...payload,
-          createdBy: state.customers[idx].createdBy || actor,
-          updatedBy: actor,
-          updatedAt: stamp
-        };
-      }
-      recordActivityLog('updated customer', 'Customer', editId, `${company} (${payload.status})`);
-      showToast(`Customer ${editId} updated.`);
-    } else {
-      const newId = getNextCustomerId();
-      state.customers.unshift({
-        id: newId,
-        ...payload,
-        createdBy: actor,
-        updatedBy: actor,
-        updatedAt: stamp
-      });
-      recordActivityLog('added customer', 'Customer', newId, `${company} (${contactName})`);
-      showToast(`Customer ${newId} saved to database.`);
-    }
-    closeModal('customerModal');
-    persistState();
-  }
-
-  function deleteCustomer(id) {
-    if (!confirm(`Remove customer ${id} from database?`)) return;
-    state.customers = (state.customers || []).filter(x => x.id !== id);
-    recordActivityLog('deleted customer', 'Customer', id);
-    persistState();
-    showToast(`Customer ${id} deleted.`);
-  }
-
-  function createEnquiryFromCustomer(custId) {
-    const c = (state.customers || []).find(x => x.id === custId);
-    if (!c) return;
-    switchTab('enquiries');
-    openEnquiryModal();
-    document.getElementById('enqClientName').value = c.contactName || '';
-    document.getElementById('enqCompany').value = c.company || '';
-    document.getElementById('enqEmail').value = c.email || '';
-    document.getElementById('enqPhone').value = c.phone || '';
-    if (c.notes) {
-      document.getElementById('enqRequirement').value = c.notes;
-    }
-  }
-
   /* Exports */
   function exportBackupJSON() {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2373,14 +1867,10 @@
       filename = `max_interconnect_enquiries_${todayISO()}.csv`;
       rows.push(['ID', 'Date', 'Client Name', 'Company', 'Email', 'Phone', 'Source', 'Priority', 'Est Value', 'Follow Up', 'Status', 'Requirement']);
       state.enquiries.forEach(e => rows.push([e.id, e.date, e.clientName, e.company, e.email, e.phone, e.source, e.priority, e.estValue, e.followUp, e.status, e.requirement]));
-    } else if (activeTab === 'quotations') {
+    } else {
       filename = `max_interconnect_quotations_${todayISO()}.csv`;
       rows.push(['Quote #', 'Enquiry ID', 'Client Name', 'Company', 'Issue Date', 'Valid Until', 'Status', 'Grand Total']);
       state.quotations.forEach(q => rows.push([q.id, q.enquiryId, q.clientName, q.company, q.issueDate, q.validUntil, q.status, calcQuoteFinancials(q).grandTotal.toFixed(2)]));
-    } else {
-      filename = `max_interconnect_customers_${todayISO()}.csv`;
-      rows.push(['Customer ID', 'Company', 'Contact Name', 'Designation', 'Email', 'Phone', 'Segment', 'GSTIN / Tax ID', 'Payment Terms', 'Status', 'Address', 'Notes']);
-      (state.customers || []).forEach(c => rows.push([c.id, c.company, c.contactName, c.designation || '', c.email || '', c.phone || '', c.segment || 'General', c.taxId || '', c.paymentTerms || '', c.status || 'Active', c.address || '', c.notes || '']));
     }
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename);
