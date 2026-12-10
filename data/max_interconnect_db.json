@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T18:03:31.141Z",
+  "updatedAt": "2026-12-10T18:04:56.413Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -12,7 +12,7 @@
     "enquiryPrefix": "MI-ENQ",
     "quotationPrefix": "MIQ-202612",
     "customerPrefix": "MI-",
-    "enquiryNextSeq": 1007,
+    "enquiryNextSeq": 1008,
     "enquiryPadWidth": 1,
     "quotationNextSeq": 5,
     "quotationPadWidth": 3,
@@ -21,7 +21,7 @@
   },
   "enquiries": [
     {
-      "id": "MI-ENQ1006",
+      "id": "MI-ENQ1007",
       "date": "2026-12-10",
       "customerId": "CUST-101",
       "clientName": "Dhandapani",
@@ -32,11 +32,11 @@
       "priority": "Medium",
       "estValue": 0,
       "followUp": "2026-12-12",
-      "status": "Quoted",
+      "status": "New",
       "requirement": "FO Cable Assy - ODVA",
-      "createdBy": "Madan (@madan)",
-      "updatedBy": "Madan (@madan)",
-      "updatedAt": "12/10/26, 11:09 PM"
+      "createdBy": "System Administrator (@admin)",
+      "updatedBy": "System Administrator (@admin)",
+      "updatedAt": "12/10/26, 11:34 PM"
     }
   ],
   "quotations": [],
@@ -89,6 +89,26 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796925895979-597",
+      "timestamp": "12/10/26, 11:34 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "created enquiry",
+      "targetType": "Enquiry",
+      "targetId": "MI-ENQ1007",
+      "detail": "KONNECTRONICS — ₹0.00"
+    },
+    {
+      "id": "LOG-1796925817664-472",
+      "timestamp": "12/10/26, 11:33 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted enquiry",
+      "targetType": "Enquiry",
+      "targetId": "MI-ENQ1006",
+      "detail": ""
+    },
     {
       "id": "LOG-1796925809852-16",
       "timestamp": "12/10/26, 11:33 PM",
