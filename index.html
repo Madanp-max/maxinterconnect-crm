@@ -330,11 +330,8 @@
       <span id="activeUserLabel">admin (Admin)</span>
     </div>
     <button class="btn btn-outline-white btn-sm" id="usersAccessBtn" onclick="openUsersModal()">Users &amp; Access</button>
-    <button class="btn btn-outline-white btn-sm" onclick="openGitHubModal()">GitHub DB Sync</button>
-    <button class="btn btn-outline-white btn-sm" onclick="openDriveModal()">Google Drive Sync</button>
-    <button class="btn btn-outline-white btn-sm" onclick="openProfileModal()">Company Profile</button>
+    <button class="btn btn-outline-white btn-sm" onclick="openProfileModal()">Company Settings</button>
     <button class="btn btn-outline-white btn-sm" onclick="logoutUser()">Sign Out</button>
-    <button class="btn btn-light btn-sm" onclick="exportBackupJSON()">Backup JSON</button>
   </div>
 </header>
 
@@ -357,6 +354,7 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabEnquiriesBtn" onclick="switchTab('enquiries')">Sales Enquiries (<span id="countEnquiries">0</span>)</button>
       <button class="tab-btn" id="tabQuotationsBtn" onclick="switchTab('quotations')">Quotations (<span id="countQuotations">0</span>)</button>
+      <button class="tab-btn" id="tabCustomersBtn" onclick="switchTab('customers')">Customers (<span id="countCustomers">0</span>)</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-light btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
@@ -441,6 +439,74 @@
           </tr>
         </thead>
         <tbody id="quotationsTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Customers Database View -->
+  <section id="customersSection" style="display:none;">
+    <div class="funnel-card" id="custQuoteSummaryCard">
+      <div class="funnel-header">
+        <span>Customer-Wise Quotation Summary Report</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="custQuoteSummaryMeta" style="color:var(--muted);font-weight:500;font-size:12px;"></span>
+          <button type="button" class="btn btn-light btn-sm" onclick="exportCustomerQuoteSummaryCSV()">Export Report CSV</button>
+        </div>
+      </div>
+      <div class="table-card" style="box-shadow:none;margin-top:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer / Company</th>
+              <th>Total Quotes</th>
+              <th>Draft</th>
+              <th>Sent</th>
+              <th>Accepted (Won)</th>
+              <th>Rejected / Expired</th>
+              <th>Quoted Value (All)</th>
+              <th>Accepted Value</th>
+              <th>Win Rate</th>
+            </tr>
+          </thead>
+          <tbody id="custQuoteSummaryTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-input" id="custSearch" placeholder="Search customer ID, company, contact, GSTIN, city..." oninput="renderCustomers()">
+      <select id="custCategoryFilter" onchange="renderCustomers()">
+        <option value="ALL">All Segments</option>
+        <option value="EV & Mobility">EV &amp; Mobility</option>
+        <option value="Aerospace & Defense">Aerospace &amp; Defense</option>
+        <option value="Industrial & Robotics">Industrial &amp; Robotics</option>
+        <option value="Medical Devices">Medical Devices</option>
+        <option value="Telecom & RF">Telecom &amp; RF</option>
+        <option value="General">General</option>
+      </select>
+      <select id="custStatusFilter" onchange="renderCustomers()">
+        <option value="ALL">All Account Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Prospect">Prospect</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer ID</th>
+            <th>Company / Account</th>
+            <th>Primary Contact</th>
+            <th>Phone &amp; Email</th>
+            <th>Segment</th>
+            <th>GSTIN / Tax ID</th>
+            <th>Payment Terms</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="customersTbody"></tbody>
       </table>
     </div>
   </section>
@@ -622,6 +688,80 @@
   </div>
 </div>
 
+<!-- Customer Database Modal -->
+<div class="modal-backdrop" id="customerModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="custModalTitle">Add Customer to Database</h3>
+      <button class="close-btn" onclick="closeModal('customerModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="custEditId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Company / Organization Name *</label>
+          <input type="text" id="custCompany" placeholder="e.g. VoltEdge Mobility Ltd">
+        </div>
+        <div class="form-group">
+          <label>Primary Contact Name *</label>
+          <input type="text" id="custContactName" placeholder="e.g. Vikramaditya Rao">
+        </div>
+        <div class="form-group">
+          <label>Designation / Role</label>
+          <input type="text" id="custDesignation" placeholder="e.g. VP Procurement / Lead Engineer">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="custEmail" placeholder="procurement@company.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="custPhone" placeholder="+91 98450 11223">
+        </div>
+        <div class="form-group">
+          <label>Industry Segment</label>
+          <select id="custSegment">
+            <option>EV &amp; Mobility</option>
+            <option>Aerospace &amp; Defense</option>
+            <option>Industrial &amp; Robotics</option>
+            <option>Medical Devices</option>
+            <option>Telecom &amp; RF</option>
+            <option>General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>GSTIN / Tax ID</label>
+          <input type="text" id="custTaxId" placeholder="e.g. 29AABCV9012K1Z2">
+        </div>
+        <div class="form-group">
+          <label>Payment Terms</label>
+          <input type="text" id="custPaymentTerms" placeholder="e.g. Net 30 / 50% Advance">
+        </div>
+        <div class="form-group">
+          <label>Account Status</label>
+          <select id="custStatus">
+            <option>Active</option>
+            <option>Prospect</option>
+            <option>Inactive</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Billing / Shipping Address</label>
+          <textarea id="custAddress" rows="2" placeholder="Street address, industrial estate, city, state, PIN..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Technical &amp; Account Notes</label>
+          <textarea id="custNotes" rows="2" placeholder="Preferred connectors, quality standards, vendor portal details..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-light" onclick="closeModal('customerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
 <!-- Quote Preview / Print Modal -->
 <div class="modal-backdrop" id="previewModal">
   <div class="modal modal-lg">
@@ -638,53 +778,18 @@
   </div>
 </div>
 
-<!-- Google Drive Backend Modal -->
-<div class="modal-backdrop" id="driveModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>Google Drive Backend Connection</h3>
-      <button class="close-btn" onclick="closeModal('driveModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <p style="color:var(--muted);margin-bottom:14px;">
-        Connect your Google Account using the <code>drive.file</code> scope. All enquiries, quotations, and company settings will automatically save to:<br>
-        <strong>Max Interconnect - Sales &amp; Quotation Tracker / max_interconnect_sales_quotations.json</strong>
-      </p>
-      <div class="form-grid">
-        <div class="form-group full">
-          <label>Google Cloud OAuth 2.0 Web Client ID</label>
-          <input type="text" id="gdriveClientId" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com">
-          <small style="color:var(--muted);">Create an OAuth Web Client ID in Google Cloud Console with Drive API enabled and add your app origin to Authorized JavaScript origins.</small>
-        </div>
-        <div class="form-group full">
-          <label>Or Paste OAuth Access Token Directly (Quick Connect)</label>
-          <input type="text" id="gdriveManualToken" placeholder="ya29.a0AfH6SM...">
-        </div>
-      </div>
-      <div style="margin-top:16px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:13px;">
-        <div><strong>Status:</strong> <span id="driveModalStatus">Not connected (saving locally)</span></div>
-        <div id="driveFileInfo" style="color:var(--muted);margin-top:4px;"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-light" onclick="pullFromDrive()" id="pullDriveBtn" disabled>Pull from Drive</button>
-      <button class="btn btn-light" onclick="syncToDrive(true)" id="pushDriveBtn" disabled>Sync Now</button>
-      <button class="btn btn-primary" onclick="connectGoogleDrive()">Connect &amp; Sync</button>
-    </div>
-  </div>
-</div>
-
-<!-- Company Profile Modal -->
+<!-- Company Settings Modal (Details, Numbering, Cloud Sync & JSON Exports) -->
 <div class="modal-backdrop" id="profileModal">
-  <div class="modal">
+  <div class="modal modal-lg">
     <div class="modal-header">
-      <h3>Company Profile Settings</h3>
+      <h3>Company Settings</h3>
       <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
     </div>
     <div class="modal-body">
       <div class="modal-subtabs">
         <button type="button" class="modal-subtab-btn active" id="profTabDetailsBtn" onclick="switchProfileTab('details')">Company Details</button>
         <button type="button" class="modal-subtab-btn" id="profTabPrefixesBtn" onclick="switchProfileTab('prefixes')">Numbering Prefixes</button>
+        <button type="button" class="modal-subtab-btn" id="profTabSyncExportBtn" onclick="switchProfileTab('syncexport')">Cloud Sync &amp; JSON Exports</button>
       </div>
 
       <div id="profTabDetails">
@@ -779,67 +884,113 @@
           </div>
         </div>
       </div>
+
+      <div id="profTabSyncExport" style="display:none;">
+        <!-- JSON Exports & Restore -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:#f8fafc;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <strong style="font-size:14px;">JSON Exports &amp; Backup</strong>
+              <div style="font-size:12px;color:var(--muted);">Download full database snapshots or module-specific JSON exports, or restore from a JSON file.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="exportBackupJSON()">Export Full JSON</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="exportModuleJSON('enquiries')">Enquiries JSON</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="exportModuleJSON('quotations')">Quotations JSON</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="exportModuleJSON('customers')">Customers JSON</button>
+              <label class="btn btn-light btn-sm" style="margin:0;cursor:pointer;">
+                Import JSON
+                <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" style="display:none;">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Drive Sync Module -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="font-size:14px;">Google Drive Backend Sync</strong>
+            <span style="font-size:12px;color:var(--muted);">Folder: <code>Max Interconnect - Sales &amp; Quotation Tracker</code></span>
+          </div>
+          <p style="color:var(--muted);font-size:12px;margin-bottom:12px;">
+            Connect via Google OAuth 2.0 (<code>drive.file</code>) or paste a token to sync <code>max_interconnect_sales_quotations.json</code>.
+          </p>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Google OAuth 2.0 Web Client ID</label>
+              <input type="text" id="gdriveClientId" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com">
+            </div>
+            <div class="form-group">
+              <label>Or Paste OAuth Access Token</label>
+              <input type="text" id="gdriveManualToken" placeholder="ya29.a0AfH6SM...">
+            </div>
+          </div>
+          <div style="margin-top:10px;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div><strong>Drive Status:</strong> <span id="driveModalStatus">Not connected (saving locally)</span></div>
+              <div id="driveFileInfo" style="color:var(--muted);margin-top:2px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-light btn-sm" onclick="pullFromDrive()" id="pullDriveBtn" disabled>Pull from Drive</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="syncToDrive(true)" id="pushDriveBtn" disabled>Sync Now</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="connectGoogleDrive()">Connect &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub Repository Sync Module -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:14px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="font-size:14px;">GitHub Repository Database Sync</strong>
+            <span style="font-size:12px;color:var(--muted);">GitHub Contents REST API</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>GitHub Owner (Username or Org) *</label>
+              <input type="text" id="ghOwner" placeholder="e.g. max-interconnect">
+            </div>
+            <div class="form-group">
+              <label>Repository Name *</label>
+              <input type="text" id="ghRepo" placeholder="e.g. max-interconnect-crm">
+            </div>
+            <div class="form-group">
+              <label>Branch</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main">
+            </div>
+            <div class="form-group">
+              <label>Database File Path in Repo</label>
+              <input type="text" id="ghFilePath" value="data/max_interconnect_db.json" placeholder="data/max_interconnect_db.json">
+            </div>
+            <div class="form-group full">
+              <label>Fine-Grained Personal Access Token (Contents: Read &amp; Write) *</label>
+              <input type="password" id="ghToken" placeholder="github_pat_...">
+            </div>
+            <div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
+              <input type="checkbox" id="ghAutoSync" checked style="width:auto;">
+              <label for="ghAutoSync" style="margin:0;cursor:pointer;">Auto-sync to GitHub whenever enquiries, quotations, customers, or profile change</label>
+            </div>
+          </div>
+          <div style="margin-top:10px;padding:10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div><strong>GitHub DB Status:</strong> <span id="ghModalStatus">Not configured (using Local Storage)</span></div>
+              <div id="ghFileMeta" style="color:var(--muted);margin-top:2px;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-light btn-sm" onclick="pullFromGitHub(true)" id="ghPullBtn">Pull DB from GitHub</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="pushToGitHub(true)" id="ghPushBtn">Push / Sync Now</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveGitHubConfigAndSync()">Save &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-light" onclick="closeModal('profileModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+      <button type="button" class="btn btn-light" onclick="closeModal('profileModal')">Close</button>
+      <button type="button" class="btn btn-primary" onclick="saveProfile()">Save Settings</button>
     </div>
   </div>
 </div>
 
-
-<!-- GitHub Repository Database Modal -->
-<div class="modal-backdrop" id="githubModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>GitHub Repository Database Sync</h3>
-      <button class="close-btn" onclick="closeModal('githubModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <p style="color:var(--muted);margin-bottom:14px;">
-        Store and sync your complete <strong>Max Interconnect</strong> database (enquiries, quotations, company profile &amp; logo) as a JSON file directly inside your GitHub repository via the GitHub Contents REST API.
-      </p>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>GitHub Owner (Username or Org) *</label>
-          <input type="text" id="ghOwner" placeholder="e.g. max-interconnect">
-        </div>
-        <div class="form-group">
-          <label>Repository Name *</label>
-          <input type="text" id="ghRepo" placeholder="e.g. max-interconnect-crm">
-        </div>
-        <div class="form-group">
-          <label>Branch</label>
-          <input type="text" id="ghBranch" value="main" placeholder="main">
-        </div>
-        <div class="form-group">
-          <label>Database File Path in Repo</label>
-          <input type="text" id="ghFilePath" value="data/max_interconnect_db.json" placeholder="data/max_interconnect_db.json">
-        </div>
-        <div class="form-group full">
-          <label>Fine-Grained Personal Access Token (Contents: Read &amp; Write) *</label>
-          <input type="password" id="ghToken" placeholder="github_pat_...">
-          <small style="color:var(--muted);">
-            Create a Fine-Grained PAT scoped to this single repository with <strong>Contents: Read and write</strong> permission. Stored only in your browser's localStorage unless cleared.
-          </small>
-        </div>
-        <div class="form-group full" style="flex-direction:row;align-items:center;gap:8px;">
-          <input type="checkbox" id="ghAutoSync" checked style="width:auto;">
-          <label for="ghAutoSync" style="margin:0;cursor:pointer;">Auto-sync to GitHub whenever enquiries, quotations, or profile change</label>
-        </div>
-      </div>
-      <div style="margin-top:16px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:13px;">
-        <div><strong>GitHub DB Status:</strong> <span id="ghModalStatus">Not configured (using Local Storage)</span></div>
-        <div id="ghFileMeta" style="color:var(--muted);margin-top:4px;"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-light" onclick="pullFromGitHub(true)" id="ghPullBtn">Pull DB from GitHub</button>
-      <button class="btn btn-light" onclick="pushToGitHub(true)" id="ghPushBtn">Push / Sync Now</button>
-      <button class="btn btn-primary" onclick="saveGitHubConfigAndSync()">Save &amp; Sync</button>
-    </div>
-  </div>
-</div>
 
 
 <!-- User Management & Credentials Modal -->
@@ -1042,6 +1193,64 @@
           { desc: '12-Pin Overmolded Medical Trunk Cable Assembly (3.0m)', qty: 200, unitPrice: 3680 }
         ]
       }
+    ],
+    customers: [
+      {
+        id: 'CUST-101',
+        company: 'VoltEdge Mobility Ltd',
+        contactName: 'Vikramaditya Rao',
+        designation: 'Head of Powertrain Sourcing',
+        email: 'v.rao@voltedge.in',
+        phone: '+91 98450 11223',
+        segment: 'EV & Mobility',
+        taxId: '29AABCV9012K1Z2',
+        paymentTerms: '50% Advance, 50% Prior to Dispatch',
+        status: 'Active',
+        address: 'Plot 18, Bommasandra Industrial Area, Bengaluru, KA 560099',
+        notes: 'Requires PPAP Level 3 documentation and HVIL continuity test reports per harness.'
+      },
+      {
+        id: 'CUST-102',
+        company: 'SkyWave Radar Systems',
+        contactName: 'Ananya Deshmukh',
+        designation: 'RF Engineering Lead',
+        email: 'ananya@skywaveradar.com',
+        phone: '+91 98201 44556',
+        segment: 'Aerospace & Defense',
+        taxId: '27AAICS4410M1Z8',
+        paymentTerms: 'Net 30 Days',
+        status: 'Active',
+        address: 'MIDC Electronics Zone, Mahape, Navi Mumbai, MH 400710',
+        notes: 'Serialized VNA phase and insertion-loss sweep data required up to 18 GHz.'
+      },
+      {
+        id: 'CUST-103',
+        company: 'Kinetix Robotics Pvt Ltd',
+        contactName: 'Karthik Subramanian',
+        designation: 'Hardware Systems Manager',
+        email: 'karthik@kinetixrobo.io',
+        phone: '+91 99001 77889',
+        segment: 'Industrial & Robotics',
+        taxId: '33AABCK7721P1Z4',
+        paymentTerms: 'Net 15 Days',
+        status: 'Prospect',
+        address: 'Guindy Industrial Estate, Chennai, TN 600032',
+        notes: 'Evaluating 10M-cycle drag-chain flex rating for M12 & encoder harnesses.'
+      },
+      {
+        id: 'CUST-104',
+        company: 'MedPulse Diagnostics',
+        contactName: 'Meera Krishnan',
+        designation: 'Supply Chain Manager',
+        email: 'm.krishnan@medpulse.org',
+        phone: '+91 97411 33445',
+        segment: 'Medical Devices',
+        taxId: '29AAICM6104R1Z1',
+        paymentTerms: 'Net 30 Days',
+        status: 'Active',
+        address: 'Electronics City Phase I, Bengaluru, KA 560100',
+        notes: 'ISO 13485 batch traceability and RoHS/REACH declarations mandatory.'
+      }
     ]
   };
 
@@ -1061,7 +1270,12 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.enquiries && parsed.quotations) {
-          state = parsed;
+          state = {
+            ...state,
+            ...parsed,
+            company: { ...state.company, ...(parsed.company || {}) },
+            customers: Array.isArray(parsed.customers) ? parsed.customers : state.customers
+          };
         }
       }
     } catch (e) {
@@ -1122,12 +1336,15 @@
     } else {
       headerLogoBox.textContent = getCompanyInitials(cName);
     }
+    if (!Array.isArray(state.customers)) state.customers = [];
     document.getElementById('countEnquiries').textContent = state.enquiries.length;
     document.getElementById('countQuotations').textContent = state.quotations.length;
+    document.getElementById('countCustomers').textContent = state.customers.length;
     renderKPIs();
     renderFunnel();
     renderEnquiries();
     renderQuotations();
+    renderCustomers();
   }
 
   function renderKPIs() {
@@ -1188,15 +1405,20 @@
     activeTab = tab;
     document.getElementById('tabEnquiriesBtn').classList.toggle('active', tab === 'enquiries');
     document.getElementById('tabQuotationsBtn').classList.toggle('active', tab === 'quotations');
+    document.getElementById('tabCustomersBtn').classList.toggle('active', tab === 'customers');
     document.getElementById('enquiriesSection').style.display = tab === 'enquiries' ? 'block' : 'none';
     document.getElementById('quotationsSection').style.display = tab === 'quotations' ? 'block' : 'none';
+    document.getElementById('customersSection').style.display = tab === 'customers' ? 'block' : 'none';
     const primaryBtn = document.getElementById('primaryNewBtn');
     if (tab === 'enquiries') {
       primaryBtn.textContent = '+ New Enquiry';
       primaryBtn.onclick = () => openEnquiryModal();
-    } else {
+    } else if (tab === 'quotations') {
       primaryBtn.textContent = '+ New Quotation';
       primaryBtn.onclick = () => openQuotationModal();
+    } else {
+      primaryBtn.textContent = '+ New Customer';
+      primaryBtn.onclick = () => openCustomerModal();
     }
   }
 
@@ -1373,7 +1595,7 @@
           updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
         };
       }
-      recordActivityLog('updated enquiry', 'Enquiry', editId, `${company} (${status})`);
+      recordActivityLog('updated enquiry', 'Enquiry', editId, `${company} (${payload.status})`);
       showToast(`Enquiry ${editId} updated.`);
     } else {
       let nextNum = getEnquiryNextSeq();
@@ -1742,11 +1964,19 @@
 
   function switchProfileTab(tab) {
     const isDetails = tab === 'details';
+    const isPrefixes = tab === 'prefixes';
+    const isSyncExport = tab === 'syncexport';
     document.getElementById('profTabDetailsBtn').classList.toggle('active', isDetails);
-    document.getElementById('profTabPrefixesBtn').classList.toggle('active', !isDetails);
+    document.getElementById('profTabPrefixesBtn').classList.toggle('active', isPrefixes);
+    document.getElementById('profTabSyncExportBtn').classList.toggle('active', isSyncExport);
     document.getElementById('profTabDetails').style.display = isDetails ? 'block' : 'none';
-    document.getElementById('profTabPrefixes').style.display = isDetails ? 'none' : 'block';
-    if (!isDetails) updatePrefixSamples();
+    document.getElementById('profTabPrefixes').style.display = isPrefixes ? 'block' : 'none';
+    document.getElementById('profTabSyncExport').style.display = isSyncExport ? 'block' : 'none';
+    if (isPrefixes) updatePrefixSamples();
+    if (isSyncExport) {
+      updateDriveStatusUI();
+      updateSyncPillDisplay();
+    }
   }
 
   function getEnquiryPrefix() {
@@ -1804,7 +2034,7 @@
     if (sQt) sQt.textContent = formatQuotationId(qtPfx, nextQtNum, qtPadWidth);
   }
 
-  function openProfileModal() {
+  function openProfileModal(initialTab = 'details') {
     document.getElementById('profName').value = state.company.name || '';
     document.getElementById('profTagline').value = state.company.tagline || '';
     document.getElementById('profEmail').value = state.company.email || '';
@@ -1817,12 +2047,21 @@
     document.getElementById('profEnqPadWidth').value = String(getEnquiryPadWidth());
     document.getElementById('profQtStartSeq').value = getQuotationNextSeq();
     document.getElementById('profQtPadWidth').value = String(getQuotationPadWidth());
+    document.getElementById('gdriveClientId').value = driveConfig.clientId || '';
+    document.getElementById('ghOwner').value = ghConfig.owner || '';
+    document.getElementById('ghRepo').value = ghConfig.repo || '';
+    document.getElementById('ghBranch').value = ghConfig.branch || 'main';
+    document.getElementById('ghFilePath').value = ghConfig.path || 'data/max_interconnect_db.json';
+    document.getElementById('ghToken').value = ghConfig.token || '';
+    document.getElementById('ghAutoSync').checked = ghConfig.autoSync !== false;
     tempLogoDataUrl = state.company.logoDataUrl || '';
     const input = document.getElementById('profLogoInput');
     if (input) input.value = '';
     updateProfileLogoPreview();
     updatePrefixSamples();
-    switchProfileTab('details');
+    updateDriveStatusUI();
+    updateSyncPillDisplay();
+    switchProfileTab(initialTab);
     openModal('profileModal');
   }
 
@@ -1854,10 +2093,359 @@
     showToast('Company profile & numbering settings saved.');
   }
 
-  /* Exports */
+  /* Customer Database CRUD */
+  function getNextCustomerId() {
+    const existing = Array.isArray(state.customers) ? state.customers : [];
+    let num = 101 + existing.length;
+    let candidate = `CUST-${num}`;
+    while (existing.some(c => c.id === candidate)) {
+      num += 1;
+      candidate = `CUST-${num}`;
+    }
+    return candidate;
+  }
+
+  function renderCustomers() {
+    const tbody = document.getElementById('customersTbody');
+    if (!tbody) return;
+    const list = Array.isArray(state.customers) ? state.customers : [];
+    const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
+    const seg = document.getElementById('custCategoryFilter')?.value || 'ALL';
+    const st = document.getElementById('custStatusFilter')?.value || 'ALL';
+
+    const filtered = list.filter(c => {
+      if (seg !== 'ALL' && (c.segment || 'General') !== seg) return false;
+      if (st !== 'ALL' && (c.status || 'Active') !== st) return false;
+      if (q) {
+        const hay = `${c.id} ${c.company} ${c.contactName} ${c.email || ''} ${c.phone || ''} ${c.taxId || ''} ${c.address || ''} ${c.segment || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">No matching customer records found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(c => {
+      const statusVal = c.status || 'Active';
+      const badgeCls = statusVal === 'Active' ? 'b-won' : (statusVal === 'Prospect' ? 'b-quoted' : 'b-lost');
+      return `
+        <tr>
+          <td><strong>${esc(c.id)}</strong></td>
+          <td>
+            <div style="font-weight:600;">${esc(c.company)}</div>
+            ${c.address ? `<div style="font-size:12px;color:var(--muted);max-width:240px;">${esc(c.address)}</div>` : ''}
+            <div class="audit-meta">By ${esc(c.updatedBy || c.createdBy || 'System')}${c.updatedAt ? ' • ' + esc(c.updatedAt) : ''}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;">${esc(c.contactName)}</div>
+            ${c.designation ? `<div style="font-size:12px;color:var(--muted);">${esc(c.designation)}</div>` : ''}
+          </td>
+          <td>
+            <div style="font-size:12px;">${esc(c.phone || '-')}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(c.email || '-')}</div>
+          </td>
+          <td><span class="badge b-draft">${esc(c.segment || 'General')}</span></td>
+          <td><code>${esc(c.taxId || '-')}</code></td>
+          <td style="font-size:12px;">${esc(c.paymentTerms || '-')}</td>
+          <td><span class="badge ${badgeCls}">${esc(statusVal)}</span></td>
+          <td>
+            <div class="actions-cell">
+              ${canEditData() ? `<button class="btn btn-success btn-sm" onclick="createEnquiryFromCustomer('${esc(c.id)}')" title="Create Enquiry for Customer">+ Enq</button>
+              <button class="btn btn-light btn-sm" onclick="openCustomerModal('${esc(c.id)}')">Edit</button>
+              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteCustomer('${esc(c.id)}')">Del</button>` : '<span style="font-size:12px;color:var(--muted);">View only</span>'}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+    renderCustomerQuotationSummary();
+  }
+
+  function buildCustomerQuotationSummaryRows() {
+    const customers = Array.isArray(state.customers) ? state.customers : [];
+    const quotes = Array.isArray(state.quotations) ? state.quotations : [];
+    const map = new Map();
+
+    const ensureRow = (companyName, custId = '') => {
+      const key = String(companyName || 'Unnamed Customer').trim().toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          customerId: custId,
+          company: String(companyName || 'Unnamed Customer').trim(),
+          totalQuotes: 0,
+          draft: 0,
+          sent: 0,
+          accepted: 0,
+          rejectedExpired: 0,
+          quotedValue: 0,
+          acceptedValue: 0
+        });
+      } else if (custId && !map.get(key).customerId) {
+        map.get(key).customerId = custId;
+      }
+      return map.get(key);
+    };
+
+    customers.forEach(c => ensureRow(c.company, c.id));
+
+    quotes.forEach(qt => {
+      const matchedCust = customers.find(c => String(c.company || '').trim().toLowerCase() === String(qt.company || '').trim().toLowerCase());
+      const row = ensureRow(qt.company, matchedCust ? matchedCust.id : '');
+      const fin = calcQuoteFinancials(qt);
+      row.totalQuotes += 1;
+      row.quotedValue += fin.grandTotal;
+      if (qt.status === 'Draft') row.draft += 1;
+      else if (qt.status === 'Sent') row.sent += 1;
+      else if (qt.status === 'Accepted') {
+        row.accepted += 1;
+        row.acceptedValue += fin.grandTotal;
+      } else if (qt.status === 'Rejected' || qt.status === 'Expired') {
+        row.rejectedExpired += 1;
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => b.quotedValue - a.quotedValue || b.totalQuotes - a.totalQuotes);
+  }
+
+  function renderCustomerQuotationSummary() {
+    const tbody = document.getElementById('custQuoteSummaryTbody');
+    const meta = document.getElementById('custQuoteSummaryMeta');
+    if (!tbody) return;
+    const rows = buildCustomerQuotationSummaryRows();
+    const totalQuoted = rows.reduce((s, r) => s + r.quotedValue, 0);
+    const totalAccepted = rows.reduce((s, r) => s + r.acceptedValue, 0);
+    const totalCount = rows.reduce((s, r) => s + r.totalQuotes, 0);
+    if (meta) {
+      meta.textContent = `${rows.length} Customers • ${totalCount} Quotes • Total Quoted: ${fmtMoney(totalQuoted)} • Accepted: ${fmtMoney(totalAccepted)}`;
+    }
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No customer quotation data available.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => {
+      const decided = r.accepted + r.rejectedExpired;
+      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : (r.totalQuotes > 0 ? '0.0%' : '—');
+      return `
+        <tr>
+          <td>
+            <div style="font-weight:600;">${esc(r.company)}</div>
+            ${r.customerId ? `<div style="font-size:11px;color:var(--muted);">${esc(r.customerId)}</div>` : ''}
+          </td>
+          <td><strong>${r.totalQuotes}</strong></td>
+          <td>${r.draft}</td>
+          <td>${r.sent}</td>
+          <td><span class="badge b-won">${r.accepted}</span></td>
+          <td>${r.rejectedExpired}</td>
+          <td style="font-weight:600;">${fmtMoney(r.quotedValue)}</td>
+          <td style="font-weight:700;color:var(--success);">${fmtMoney(r.acceptedValue)}</td>
+          <td>${winRate}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function exportCustomerQuoteSummaryCSV() {
+    const rows = buildCustomerQuotationSummaryRows();
+    const csvRows = [
+      ['Customer ID', 'Company', 'Total Quotes', 'Draft', 'Sent', 'Accepted', 'Rejected / Expired', 'Quoted Value', 'Accepted Value', 'Win Rate']
+    ];
+    rows.forEach(r => {
+      const decided = r.accepted + r.rejectedExpired;
+      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : '0.0%';
+      csvRows.push([
+        r.customerId || '',
+        r.company,
+        r.totalQuotes,
+        r.draft,
+        r.sent,
+        r.accepted,
+        r.rejectedExpired,
+        r.quotedValue.toFixed(2),
+        r.acceptedValue.toFixed(2),
+        winRate
+      ]);
+    });
+    const csv = csvRows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `max_interconnect_customer_quote_summary_${todayISO()}.csv`);
+  }
+
+  function openCustomerModal(editId = '') {
+    document.getElementById('custEditId').value = editId;
+    if (editId) {
+      const c = (state.customers || []).find(x => x.id === editId);
+      if (!c) return;
+      document.getElementById('custModalTitle').textContent = `Edit Customer (${c.id})`;
+      document.getElementById('custCompany').value = c.company || '';
+      document.getElementById('custContactName').value = c.contactName || '';
+      document.getElementById('custDesignation').value = c.designation || '';
+      document.getElementById('custEmail').value = c.email || '';
+      document.getElementById('custPhone').value = c.phone || '';
+      document.getElementById('custSegment').value = c.segment || 'General';
+      document.getElementById('custTaxId').value = c.taxId || '';
+      document.getElementById('custPaymentTerms').value = c.paymentTerms || '';
+      document.getElementById('custStatus').value = c.status || 'Active';
+      document.getElementById('custAddress').value = c.address || '';
+      document.getElementById('custNotes').value = c.notes || '';
+    } else {
+      document.getElementById('custModalTitle').textContent = 'Add Customer to Database';
+      document.getElementById('custCompany').value = '';
+      document.getElementById('custContactName').value = '';
+      document.getElementById('custDesignation').value = '';
+      document.getElementById('custEmail').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custSegment').value = 'EV & Mobility';
+      document.getElementById('custTaxId').value = '';
+      document.getElementById('custPaymentTerms').value = 'Net 30 Days';
+      document.getElementById('custStatus').value = 'Active';
+      document.getElementById('custAddress').value = '';
+      document.getElementById('custNotes').value = '';
+    }
+    openModal('customerModal');
+  }
+
+  function saveCustomer() {
+    const company = document.getElementById('custCompany').value.trim();
+    const contactName = document.getElementById('custContactName').value.trim();
+    if (!company || !contactName) {
+      alert('Please enter both Company / Organization Name and Primary Contact Name.');
+      return;
+    }
+    if (!Array.isArray(state.customers)) state.customers = [];
+    const editId = document.getElementById('custEditId').value;
+    const payload = {
+      company,
+      contactName,
+      designation: document.getElementById('custDesignation').value.trim(),
+      email: document.getElementById('custEmail').value.trim(),
+      phone: document.getElementById('custPhone').value.trim(),
+      segment: document.getElementById('custSegment').value,
+      taxId: document.getElementById('custTaxId').value.trim(),
+      paymentTerms: document.getElementById('custPaymentTerms').value.trim(),
+      status: document.getElementById('custStatus').value,
+      address: document.getElementById('custAddress').value.trim(),
+      notes: document.getElementById('custNotes').value.trim()
+    };
+
+    const actor = actorDisplayName();
+    const stamp = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+    if (editId) {
+      const idx = state.customers.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        state.customers[idx] = {
+          ...state.customers[idx],
+          ...payload,
+          createdBy: state.customers[idx].createdBy || actor,
+          updatedBy: actor,
+          updatedAt: stamp
+        };
+      }
+      recordActivityLog('updated customer', 'Customer', editId, `${company} (${payload.status})`);
+      showToast(`Customer ${editId} updated.`);
+    } else {
+      const newId = getNextCustomerId();
+      state.customers.unshift({
+        id: newId,
+        ...payload,
+        createdBy: actor,
+        updatedBy: actor,
+        updatedAt: stamp
+      });
+      recordActivityLog('added customer', 'Customer', newId, `${company} (${contactName})`);
+      showToast(`Customer ${newId} saved to database.`);
+    }
+    closeModal('customerModal');
+    persistState();
+  }
+
+  function deleteCustomer(id) {
+    if (!confirm(`Remove customer ${id} from database?`)) return;
+    state.customers = (state.customers || []).filter(x => x.id !== id);
+    recordActivityLog('deleted customer', 'Customer', id);
+    persistState();
+    showToast(`Customer ${id} deleted.`);
+  }
+
+  function createEnquiryFromCustomer(custId) {
+    const c = (state.customers || []).find(x => x.id === custId);
+    if (!c) return;
+    switchTab('enquiries');
+    openEnquiryModal();
+    document.getElementById('enqClientName').value = c.contactName || '';
+    document.getElementById('enqCompany').value = c.company || '';
+    document.getElementById('enqEmail').value = c.email || '';
+    document.getElementById('enqPhone').value = c.phone || '';
+    if (c.notes) {
+      document.getElementById('enqRequirement').value = c.notes;
+    }
+  }
+
+  /* JSON Exports & Restore */
   function exportBackupJSON() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const payload = {
+      app: 'Max Interconnect Sales & Quotation Tracker',
+      exportedAt: new Date().toISOString(),
+      ...state
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     downloadBlob(blob, `max_interconnect_backup_${todayISO()}.json`);
+    showToast('Full JSON backup exported.');
+  }
+
+  function exportModuleJSON(modKey) {
+    const validKeys = ['enquiries', 'quotations', 'customers'];
+    if (!validKeys.includes(modKey)) return;
+    const payload = {
+      app: 'Max Interconnect Sales & Quotation Tracker',
+      module: modKey,
+      exportedAt: new Date().toISOString(),
+      [modKey]: state[modKey] || []
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, `max_interconnect_${modKey}_${todayISO()}.json`);
+    showToast(`${modKey.charAt(0).toUpperCase() + modKey.slice(1)} JSON exported.`);
+  }
+
+  function importBackupJSON(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('Invalid JSON structure.');
+        }
+        if (Array.isArray(parsed.enquiries) && Array.isArray(parsed.quotations)) {
+          state = {
+            ...state,
+            ...parsed,
+            company: { ...state.company, ...(parsed.company || {}) },
+            enquiries: parsed.enquiries,
+            quotations: parsed.quotations,
+            customers: Array.isArray(parsed.customers) ? parsed.customers : (state.customers || []),
+            activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : (state.activityLogs || [])
+          };
+          recordActivityLog('imported JSON backup', 'Database', file.name);
+          persistState();
+          showToast('JSON backup restored successfully.');
+        } else if (parsed.module && Array.isArray(parsed[parsed.module])) {
+          state[parsed.module] = parsed[parsed.module];
+          recordActivityLog(`imported ${parsed.module} JSON`, parsed.module, file.name);
+          persistState();
+          showToast(`${parsed.module} JSON imported.`);
+        } else {
+          throw new Error('JSON file does not contain recognized tracker data.');
+        }
+      } catch (err) {
+        alert('JSON Import failed: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
   }
 
   function exportCurrentCSV() {
@@ -1867,10 +2455,14 @@
       filename = `max_interconnect_enquiries_${todayISO()}.csv`;
       rows.push(['ID', 'Date', 'Client Name', 'Company', 'Email', 'Phone', 'Source', 'Priority', 'Est Value', 'Follow Up', 'Status', 'Requirement']);
       state.enquiries.forEach(e => rows.push([e.id, e.date, e.clientName, e.company, e.email, e.phone, e.source, e.priority, e.estValue, e.followUp, e.status, e.requirement]));
-    } else {
+    } else if (activeTab === 'quotations') {
       filename = `max_interconnect_quotations_${todayISO()}.csv`;
       rows.push(['Quote #', 'Enquiry ID', 'Client Name', 'Company', 'Issue Date', 'Valid Until', 'Status', 'Grand Total']);
       state.quotations.forEach(q => rows.push([q.id, q.enquiryId, q.clientName, q.company, q.issueDate, q.validUntil, q.status, calcQuoteFinancials(q).grandTotal.toFixed(2)]));
+    } else {
+      filename = `max_interconnect_customers_${todayISO()}.csv`;
+      rows.push(['Customer ID', 'Company', 'Contact Name', 'Designation', 'Email', 'Phone', 'Segment', 'GSTIN / Tax ID', 'Payment Terms', 'Status', 'Address', 'Notes']);
+      (state.customers || []).forEach(c => rows.push([c.id, c.company, c.contactName, c.designation || '', c.email || '', c.phone || '', c.segment || 'General', c.taxId || '', c.paymentTerms || '', c.status || 'Active', c.address || '', c.notes || '']));
     }
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename);
@@ -1889,9 +2481,7 @@
 
   /* Google Drive REST API v3 Integration */
   function openDriveModal() {
-    document.getElementById('gdriveClientId').value = driveConfig.clientId;
-    updateDriveStatusUI();
-    openModal('driveModal');
+    openProfileModal('syncexport');
   }
 
   function updateDriveStatusUI() {
@@ -2125,14 +2715,7 @@
   }
 
   function openGitHubModal() {
-    document.getElementById('ghOwner').value = ghConfig.owner || '';
-    document.getElementById('ghRepo').value = ghConfig.repo || '';
-    document.getElementById('ghBranch').value = ghConfig.branch || 'main';
-    document.getElementById('ghFilePath').value = ghConfig.path || 'data/max_interconnect_db.json';
-    document.getElementById('ghToken').value = ghConfig.token || '';
-    document.getElementById('ghAutoSync').checked = ghConfig.autoSync !== false;
-    updateSyncPillDisplay();
-    openModal('githubModal');
+    openProfileModal('syncexport');
   }
 
   function readGitHubInputs() {
@@ -2201,9 +2784,13 @@
       const parsed = JSON.parse(decodedText);
       if (parsed && Array.isArray(parsed.enquiries) && Array.isArray(parsed.quotations)) {
         state = {
+          ...state,
+          ...parsed,
           company: { ...state.company, ...(parsed.company || {}) },
           enquiries: parsed.enquiries,
-          quotations: parsed.quotations
+          quotations: parsed.quotations,
+          customers: Array.isArray(parsed.customers) ? parsed.customers : (state.customers || []),
+          activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : (state.activityLogs || [])
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         ghConfig.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
