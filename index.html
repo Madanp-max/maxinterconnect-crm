@@ -206,60 +206,6 @@
   .quote-doc-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
   .info-box { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid var(--border); }
 
-
-  .user-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.18);
-    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
-  }
-  .login-overlay {
-    position: fixed; inset: 0; background: linear-gradient(135deg, #0a2540 0%, #0f4c81 55%, #0284c7 100%);
-    display: none; align-items: center; justify-content: center;
-    padding: 20px; z-index: 3000;
-  }
-  .login-overlay.active { display: flex; }
-  .login-card {
-    background: #fff; color: var(--text); border-radius: 14px;
-    width: 100%; max-width: 440px; padding: 28px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-  }
-  .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .login-brand-logo {
-    width: 48px; height: 48px; border-radius: 10px;
-    background: #f1f5f9; border: 1px solid var(--border);
-    color: var(--primary); font-weight: 800; font-size: 18px;
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-  }
-  .login-brand-logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
-  .login-error {
-    background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca;
-    padding: 9px 12px; border-radius: 7px; font-size: 12px; font-weight: 600;
-    margin-bottom: 14px; display: none;
-  }
-
-
-  .audit-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-  .audit-log-box {
-    max-height: 220px; overflow-y: auto; border: 1px solid var(--border);
-    border-radius: 8px; background: #f8fafc; padding: 10px 12px; font-size: 12px;
-  }
-  .audit-entry { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
-  .audit-entry:last-child { border-bottom: none; }
-
-
-  .modal-subtabs {
-    display: flex; gap: 8px; border-bottom: 1px solid var(--border);
-    margin-bottom: 16px; padding-bottom: 10px;
-  }
-  .modal-subtab-btn {
-    padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border);
-    background: #f8fafc; color: var(--muted); font-size: 12px; font-weight: 700;
-    cursor: pointer;
-  }
-  .modal-subtab-btn.active {
-    background: var(--primary); color: #fff; border-color: var(--primary);
-  }
-
   /* Toast */
   .toast {
     position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
@@ -279,40 +225,6 @@
 </head>
 <body>
 
-
-<!-- Login Screen -->
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-card">
-    <div class="login-brand">
-      <div class="login-brand-logo" id="loginLogoBox">MI</div>
-      <div>
-        <h2 id="loginCompanyTitle" style="font-size:19px;font-weight:800;color:var(--primary);">Max Interconnect</h2>
-        <div style="font-size:12px;color:var(--muted);">Sign in to Sales Enquiries &amp; Quotation Tracker</div>
-      </div>
-    </div>
-    <div class="login-error" id="loginErrorMsg">Invalid username or password.</div>
-    <form onsubmit="handleLoginSubmit(event)">
-      <div class="form-grid" style="grid-template-columns:1fr;gap:12px;">
-        <div class="form-group">
-          <label>Username</label>
-          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter username">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password">
-        </div>
-      </div>
-      <div style="margin-top:18px;display:flex;flex-direction:column;gap:8px;">
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px 16px;">Sign In</button>
-      </div>
-    </form>
-    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
-      <div><strong>Default Admin Credentials:</strong> username <code>admin</code> &bull; password <code>Max@1234</code></div>
-      <div style="margin-top:4px;">Change passwords or add team accounts inside <strong>Users &amp; Access</strong> once signed in.</div>
-    </div>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="brand">
     <div class="brand-logo" id="headerLogoBox">MI</div>
@@ -326,14 +238,9 @@
       <span class="dot" id="syncDot"></span>
       <span id="syncStatusText">Local Sandbox Mode</span>
     </div>
-    <div class="user-pill" id="activeUserPill">
-      <span id="activeUserLabel">admin (Admin)</span>
-    </div>
-    <button class="btn btn-outline-white btn-sm" id="usersAccessBtn" onclick="openUsersModal()">Users &amp; Access</button>
     <button class="btn btn-outline-white btn-sm" onclick="openGitHubModal()">GitHub DB Sync</button>
     <button class="btn btn-outline-white btn-sm" onclick="openDriveModal()">Google Drive Sync</button>
     <button class="btn btn-outline-white btn-sm" onclick="openProfileModal()">Company Profile</button>
-    <button class="btn btn-outline-white btn-sm" onclick="logoutUser()">Sign Out</button>
     <button class="btn btn-light btn-sm" onclick="exportBackupJSON()">Backup JSON</button>
   </div>
 </header>
@@ -357,7 +264,6 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabEnquiriesBtn" onclick="switchTab('enquiries')">Sales Enquiries (<span id="countEnquiries">0</span>)</button>
       <button class="tab-btn" id="tabQuotationsBtn" onclick="switchTab('quotations')">Quotations (<span id="countQuotations">0</span>)</button>
-      <button class="tab-btn" id="tabCustomersBtn" onclick="switchTab('customers')">Customers (<span id="countCustomers">0</span>)</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-light btn-sm" onclick="exportCurrentCSV()">Export CSV</button>
@@ -442,74 +348,6 @@
           </tr>
         </thead>
         <tbody id="quotationsTbody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Customers Database View -->
-  <section id="customersSection" style="display:none;">
-    <div class="funnel-card" id="custQuoteSummaryCard">
-      <div class="funnel-header">
-        <span>Customer-Wise Quotation Summary Report</span>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <span id="custQuoteSummaryMeta" style="color:var(--muted);font-weight:500;font-size:12px;"></span>
-          <button type="button" class="btn btn-light btn-sm" onclick="exportCustomerQuoteSummaryCSV()">Export Report CSV</button>
-        </div>
-      </div>
-      <div class="table-card" style="box-shadow:none;margin-top:8px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Customer / Company</th>
-              <th>Total Quotes</th>
-              <th>Draft</th>
-              <th>Sent</th>
-              <th>Accepted (Won)</th>
-              <th>Rejected / Expired</th>
-              <th>Quoted Value (All)</th>
-              <th>Accepted Value</th>
-              <th>Win Rate</th>
-            </tr>
-          </thead>
-          <tbody id="custQuoteSummaryTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <input type="text" class="search-input" id="custSearch" placeholder="Search customer ID, company, contact, GSTIN, city..." oninput="renderCustomers()">
-      <select id="custCategoryFilter" onchange="renderCustomers()">
-        <option value="ALL">All Segments</option>
-        <option value="EV & Mobility">EV &amp; Mobility</option>
-        <option value="Aerospace & Defense">Aerospace &amp; Defense</option>
-        <option value="Industrial & Robotics">Industrial &amp; Robotics</option>
-        <option value="Medical Devices">Medical Devices</option>
-        <option value="Telecom & RF">Telecom &amp; RF</option>
-        <option value="General">General</option>
-      </select>
-      <select id="custStatusFilter" onchange="renderCustomers()">
-        <option value="ALL">All Account Statuses</option>
-        <option value="Active">Active</option>
-        <option value="Prospect">Prospect</option>
-        <option value="Inactive">Inactive</option>
-      </select>
-    </div>
-    <div class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Customer ID</th>
-            <th>Company / Account</th>
-            <th>Primary Contact</th>
-            <th>Phone &amp; Email</th>
-            <th>Segment</th>
-            <th>GSTIN / Tax ID</th>
-            <th>Payment Terms</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="customersTbody"></tbody>
       </table>
     </div>
   </section>
@@ -691,80 +529,6 @@
   </div>
 </div>
 
-<!-- Customer Database Modal -->
-<div class="modal-backdrop" id="customerModal">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h3 id="custModalTitle">Add Customer to Database</h3>
-      <button class="close-btn" onclick="closeModal('customerModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <input type="hidden" id="custEditId">
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Company / Organization Name *</label>
-          <input type="text" id="custCompany" placeholder="e.g. VoltEdge Mobility Ltd">
-        </div>
-        <div class="form-group">
-          <label>Primary Contact Name *</label>
-          <input type="text" id="custContactName" placeholder="e.g. Vikramaditya Rao">
-        </div>
-        <div class="form-group">
-          <label>Designation / Role</label>
-          <input type="text" id="custDesignation" placeholder="e.g. VP Procurement / Lead Engineer">
-        </div>
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="custEmail" placeholder="procurement@company.com">
-        </div>
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="tel" id="custPhone" placeholder="+91 98450 11223">
-        </div>
-        <div class="form-group">
-          <label>Industry Segment</label>
-          <select id="custSegment">
-            <option>EV &amp; Mobility</option>
-            <option>Aerospace &amp; Defense</option>
-            <option>Industrial &amp; Robotics</option>
-            <option>Medical Devices</option>
-            <option>Telecom &amp; RF</option>
-            <option>General</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>GSTIN / Tax ID</label>
-          <input type="text" id="custTaxId" placeholder="e.g. 29AABCV9012K1Z2">
-        </div>
-        <div class="form-group">
-          <label>Payment Terms</label>
-          <input type="text" id="custPaymentTerms" placeholder="e.g. Net 30 / 50% Advance">
-        </div>
-        <div class="form-group">
-          <label>Account Status</label>
-          <select id="custStatus">
-            <option>Active</option>
-            <option>Prospect</option>
-            <option>Inactive</option>
-          </select>
-        </div>
-        <div class="form-group full">
-          <label>Billing / Shipping Address</label>
-          <textarea id="custAddress" rows="2" placeholder="Street address, industrial estate, city, state, PIN..."></textarea>
-        </div>
-        <div class="form-group full">
-          <label>Technical &amp; Account Notes</label>
-          <textarea id="custNotes" rows="2" placeholder="Preferred connectors, quality standards, vendor portal details..."></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-light" onclick="closeModal('customerModal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
-    </div>
-  </div>
-</div>
-
 <!-- Quote Preview / Print Modal -->
 <div class="modal-backdrop" id="previewModal">
   <div class="modal modal-lg">
@@ -825,100 +589,42 @@
       <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="modal-subtabs">
-        <button type="button" class="modal-subtab-btn active" id="profTabDetailsBtn" onclick="switchProfileTab('details')">Company Details</button>
-        <button type="button" class="modal-subtab-btn" id="profTabPrefixesBtn" onclick="switchProfileTab('prefixes')">Numbering Prefixes</button>
-      </div>
-
-      <div id="profTabDetails">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Company Name</label>
-            <input type="text" id="profName" oninput="updateProfileLogoPreview()">
-          </div>
-          <div class="form-group">
-            <label>Tagline / Subtitle</label>
-            <input type="text" id="profTagline">
-          </div>
-          <div class="form-group">
-            <label>Sales Email</label>
-            <input type="email" id="profEmail">
-          </div>
-          <div class="form-group">
-            <label>Phone</label>
-            <input type="tel" id="profPhone">
-          </div>
-          <div class="form-group">
-            <label>Tax ID / GSTIN</label>
-            <input type="text" id="profTaxId">
-          </div>
-          <div class="form-group full">
-            <label>Office / Factory Address</label>
-            <textarea id="profAddress" rows="2"></textarea>
-          </div>
-          <div class="form-group full">
-            <label>Company Logo (PNG, JPG, SVG — auto-resized for Drive &amp; PDF quotes)</label>
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;padding:10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;">
-              <div id="profLogoPreview" style="width:64px;height:64px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;color:var(--primary);font-size:18px;flex-shrink:0;">MI</div>
-              <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px;">
-                <input type="file" id="profLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding:5px;font-size:12px;">
-                <div style="display:flex;gap:8px;align-items:center;">
-                  <button type="button" class="btn btn-light btn-sm" onclick="removeCompanyLogo()">Remove Logo</button>
-                  <span style="font-size:11px;color:var(--muted);">Shown in top header &amp; printable PDF quotations</span>
-                </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Company Name</label>
+          <input type="text" id="profName" oninput="updateProfileLogoPreview()">
+        </div>
+        <div class="form-group">
+          <label>Tagline / Subtitle</label>
+          <input type="text" id="profTagline">
+        </div>
+        <div class="form-group">
+          <label>Sales Email</label>
+          <input type="email" id="profEmail">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="profPhone">
+        </div>
+        <div class="form-group">
+          <label>Tax ID / GSTIN</label>
+          <input type="text" id="profTaxId">
+        </div>
+        <div class="form-group full">
+          <label>Office / Factory Address</label>
+          <textarea id="profAddress" rows="2"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Company Logo (PNG, JPG, SVG — auto-resized for Drive &amp; PDF quotes)</label>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;padding:10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;">
+            <div id="profLogoPreview" style="width:64px;height:64px;border-radius:8px;border:1px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:800;color:var(--primary);font-size:18px;flex-shrink:0;">MI</div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px;">
+              <input type="file" id="profLogoInput" accept="image/*" onchange="handleLogoUpload(event)" style="padding:5px;font-size:12px;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-light btn-sm" onclick="removeCompanyLogo()">Remove Logo</button>
+                <span style="font-size:11px;color:var(--muted);">Shown in top header &amp; printable PDF quotations</span>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="profTabPrefixes" style="display:none;">
-        <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">
-          Customize the prefixes and starting sequence numbers used when generating new <strong>Enquiry IDs</strong> and <strong>Quotation Numbers</strong>. Existing historical records keep their original numbers.
-        </p>
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Enquiry Number Prefix</label>
-            <input type="text" id="profEnqPrefix" placeholder="e.g. ENQ- or MI-ENQ-" oninput="updatePrefixSamples()">
-          </div>
-          <div class="form-group">
-            <label>Next Enquiry Sequence #</label>
-            <input type="number" id="profEnqStartSeq" min="1" step="1" placeholder="e.g. 1005" oninput="updatePrefixSamples()">
-          </div>
-          <div class="form-group">
-            <label>Enquiry Number Padding (Digits)</label>
-            <select id="profEnqPadWidth" onchange="updatePrefixSamples()">
-              <option value="1">No padding (1005)</option>
-              <option value="2">2 digits (1005)</option>
-              <option value="3">3 digits (1005)</option>
-              <option value="4">4 digits (1005)</option>
-              <option value="5">5 digits (01005)</option>
-              <option value="6">6 digits (001005)</option>
-            </select>
-          </div>
-          <div class="form-group full">
-            <small style="color:var(--muted);">Example next Enquiry ID: <strong id="sampleEnqId">ENQ-1005</strong></small>
-          </div>
-
-          <div class="form-group">
-            <label>Quotation Number Prefix</label>
-            <input type="text" id="profQtPrefix" placeholder="e.g. QT-2026- or MI-QT-" oninput="updatePrefixSamples()">
-          </div>
-          <div class="form-group">
-            <label>Next Quotation Sequence #</label>
-            <input type="number" id="profQtStartSeq" min="1" step="1" placeholder="e.g. 3" oninput="updatePrefixSamples()">
-          </div>
-          <div class="form-group">
-            <label>Quotation Number Padding (Digits)</label>
-            <select id="profQtPadWidth" onchange="updatePrefixSamples()">
-              <option value="2">2 digits (03)</option>
-              <option value="3" selected>3 digits (003)</option>
-              <option value="4">4 digits (0003)</option>
-              <option value="5">5 digits (00003)</option>
-            </select>
-          </div>
-          <div class="form-group full">
-            <small style="color:var(--muted);">Example next Quote #: <strong id="sampleQtId">QT-2026-003</strong></small>
           </div>
         </div>
       </div>
@@ -984,85 +690,6 @@
   </div>
 </div>
 
-
-<!-- User Management & Credentials Modal -->
-<div class="modal-backdrop" id="usersModal">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h3>User Management &amp; Login Credentials</h3>
-      <button class="close-btn" onclick="closeModal('usersModal')">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong id="userFormTitle" style="font-size:14px;">Add New User Account</strong>
-          <button type="button" class="btn btn-light btn-sm" onclick="resetUserForm()">Clear Form</button>
-        </div>
-        <input type="hidden" id="editUserId">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>Full Name *</label>
-            <input type="text" id="usrFullName" placeholder="e.g. Priya Sharma">
-          </div>
-          <div class="form-group">
-            <label>Login Username *</label>
-            <input type="text" id="usrUsername" placeholder="e.g. priya.sales">
-          </div>
-          <div class="form-group">
-            <label>Role</label>
-            <select id="usrRole">
-              <option value="Admin">Admin (Full Access + User Management)</option>
-              <option value="Sales">Sales (Enquiries, Quotations &amp; Profile)</option>
-              <option value="Viewer">Viewer (Read-Only &amp; Print Preview)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Account Status</label>
-            <select id="usrActive">
-              <option value="true">Active</option>
-              <option value="false">Disabled</option>
-            </select>
-          </div>
-          <div class="form-group full">
-            <label id="usrPasswordLabel">Password *</label>
-            <input type="password" id="usrPassword" placeholder="Set login password (min 6 chars)">
-          </div>
-        </div>
-        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="saveUserAccount()">Save User Account</button>
-        </div>
-      </div>
-
-      <div class="table-card">
-        <table>
-          <thead>
-            <tr>
-              <th>Full Name</th>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Last Login</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="usersTbody"></tbody>
-        </table>
-      </div>
-
-      <div style="margin-top:16px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13px;">Recent User Activity Log</strong>
-          <span style="font-size:11px;color:var(--muted);">Tracks who created or updated enquiries, quotations, profile &amp; users</span>
-        </div>
-        <div class="audit-log-box" id="activityLogList"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-light" onclick="closeModal('usersModal')">Close</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1085,13 +712,7 @@
       phone: '+91 80 4123 8890',
       taxId: '29AABCM4821K1Z5',
       address: 'Plot 42, Peenya Industrial Area Phase II, Bengaluru, Karnataka 560058',
-      logoDataUrl: '',
-      enquiryPrefix: 'ENQ-',
-      quotationPrefix: `QT-${new Date().getFullYear()}-`,
-      enquiryNextSeq: 1005,
-      enquiryPadWidth: 1,
-      quotationNextSeq: 3,
-      quotationPadWidth: 3
+      logoDataUrl: ''
     },
     enquiries: [
       {
@@ -1186,66 +807,6 @@
         ]
       }
     ]
-      }
-    ],
-    customers: [
-      {
-        id: 'CUST-101',
-        company: 'VoltEdge Mobility Ltd',
-        contactName: 'Vikramaditya Rao',
-        designation: 'Head of Powertrain Sourcing',
-        email: 'v.rao@voltedge.in',
-        phone: '+91 98450 11223',
-        segment: 'EV & Mobility',
-        taxId: '29AABCV9012K1Z2',
-        paymentTerms: '50% Advance, 50% Prior to Dispatch',
-        status: 'Active',
-        address: 'Plot 18, Bommasandra Industrial Area, Bengaluru, KA 560099',
-        notes: 'Requires PPAP Level 3 documentation and HVIL continuity test reports per harness.'
-      },
-      {
-        id: 'CUST-102',
-        company: 'SkyWave Radar Systems',
-        contactName: 'Ananya Deshmukh',
-        designation: 'RF Engineering Lead',
-        email: 'ananya@skywaveradar.com',
-        phone: '+91 98201 44556',
-        segment: 'Aerospace & Defense',
-        taxId: '27AAICS4410M1Z8',
-        paymentTerms: 'Net 30 Days',
-        status: 'Active',
-        address: 'MIDC Electronics Zone, Mahape, Navi Mumbai, MH 400710',
-        notes: 'Serialized VNA phase and insertion-loss sweep data required up to 18 GHz.'
-      },
-      {
-        id: 'CUST-103',
-        company: 'Kinetix Robotics Pvt Ltd',
-        contactName: 'Karthik Subramanian',
-        designation: 'Hardware Systems Manager',
-        email: 'karthik@kinetixrobo.io',
-        phone: '+91 99001 77889',
-        segment: 'Industrial & Robotics',
-        taxId: '33AABCK7721P1Z4',
-        paymentTerms: 'Net 15 Days',
-        status: 'Prospect',
-        address: 'Guindy Industrial Estate, Chennai, TN 600032',
-        notes: 'Evaluating 10M-cycle drag-chain flex rating for M12 & encoder harnesses.'
-      },
-      {
-        id: 'CUST-104',
-        company: 'MedPulse Diagnostics',
-        contactName: 'Meera Krishnan',
-        designation: 'Supply Chain Manager',
-        email: 'm.krishnan@medpulse.org',
-        phone: '+91 97411 33445',
-        segment: 'Medical Devices',
-        taxId: '29AAICM6104R1Z1',
-        paymentTerms: 'Net 30 Days',
-        status: 'Active',
-        address: 'Electronics City Phase I, Bengaluru, KA 560100',
-        notes: 'ISO 13485 batch traceability and RoHS/REACH declarations mandatory.'
-      }
-    ]
   };
 
   let driveConfig = {
@@ -1264,12 +825,7 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && parsed.enquiries && parsed.quotations) {
-          state = {
-            ...state,
-            ...parsed,
-            company: { ...state.company, ...(parsed.company || {}) },
-            customers: Array.isArray(parsed.customers) ? parsed.customers : state.customers
-          };
+          state = parsed;
         }
       }
     } catch (e) {
@@ -1330,15 +886,12 @@
     } else {
       headerLogoBox.textContent = getCompanyInitials(cName);
     }
-    if (!Array.isArray(state.customers)) state.customers = [];
     document.getElementById('countEnquiries').textContent = state.enquiries.length;
     document.getElementById('countQuotations').textContent = state.quotations.length;
-    document.getElementById('countCustomers').textContent = state.customers.length;
     renderKPIs();
     renderFunnel();
     renderEnquiries();
     renderQuotations();
-    renderCustomers();
   }
 
   function renderKPIs() {
@@ -1399,20 +952,15 @@
     activeTab = tab;
     document.getElementById('tabEnquiriesBtn').classList.toggle('active', tab === 'enquiries');
     document.getElementById('tabQuotationsBtn').classList.toggle('active', tab === 'quotations');
-    document.getElementById('tabCustomersBtn').classList.toggle('active', tab === 'customers');
     document.getElementById('enquiriesSection').style.display = tab === 'enquiries' ? 'block' : 'none';
     document.getElementById('quotationsSection').style.display = tab === 'quotations' ? 'block' : 'none';
-    document.getElementById('customersSection').style.display = tab === 'customers' ? 'block' : 'none';
     const primaryBtn = document.getElementById('primaryNewBtn');
     if (tab === 'enquiries') {
       primaryBtn.textContent = '+ New Enquiry';
       primaryBtn.onclick = () => openEnquiryModal();
-    } else if (tab === 'quotations') {
+    } else {
       primaryBtn.textContent = '+ New Quotation';
       primaryBtn.onclick = () => openQuotationModal();
-    } else {
-      primaryBtn.textContent = '+ New Customer';
-      primaryBtn.onclick = () => openCustomerModal();
     }
   }
 
@@ -1451,10 +999,7 @@
             <div style="font-weight:600;">${esc(e.company)}</div>
             <div style="font-size:12px;color:var(--muted);">${esc(e.clientName)}</div>
           </td>
-          <td style="max-width:260px;">
-            <div>${esc(e.requirement)}</div>
-            <div class="audit-meta">By ${esc(e.updatedBy || e.createdBy || 'System')}${e.updatedAt ? ' • ' + esc(e.updatedAt) : ''}</div>
-          </td>
+          <td style="max-width:260px;">${esc(e.requirement)}</td>
           <td style="white-space:nowrap;font-weight:600;">${fmtMoney(e.estValue)}</td>
           <td>${esc(e.source)}</td>
           <td><span class="${prioCls}">${esc(e.priority)}</span></td>
@@ -1462,9 +1007,9 @@
           <td><span class="badge ${badgeCls}">${esc(e.status)}</span></td>
           <td>
             <div class="actions-cell">
-              ${canEditData() ? `<button class="btn btn-success btn-sm" onclick="convertEnquiryToQuote('${esc(e.id)}')" title="Generate Quotation">Quote</button>
+              <button class="btn btn-success btn-sm" onclick="convertEnquiryToQuote('${esc(e.id)}')" title="Generate Quotation">Quote</button>
               <button class="btn btn-light btn-sm" onclick="openEnquiryModal('${esc(e.id)}')">Edit</button>
-              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteEnquiry('${esc(e.id)}')">Del</button>` : '<span style="font-size:12px;color:var(--muted);">View only</span>'}
+              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteEnquiry('${esc(e.id)}')">Del</button>
             </div>
           </td>
         </tr>
@@ -1496,10 +1041,7 @@
       const badgeCls = 'b-' + qt.status.toLowerCase();
       return `
         <tr>
-          <td>
-            <strong>${esc(qt.id)}</strong>
-            <div class="audit-meta">By ${esc(qt.updatedBy || qt.createdBy || 'System')}${qt.updatedAt ? ' • ' + esc(qt.updatedAt) : ''}</div>
-          </td>
+          <td><strong>${esc(qt.id)}</strong></td>
           <td>${qt.enquiryId ? `<span class="badge b-draft">${esc(qt.enquiryId)}</span>` : '-'}</td>
           <td>
             <div style="font-weight:600;">${esc(qt.company)}</div>
@@ -1513,8 +1055,8 @@
           <td>
             <div class="actions-cell">
               <button class="btn btn-primary btn-sm" onclick="openQuotePreview('${esc(qt.id)}')">Preview / PDF</button>
-              ${canEditData() ? `<button class="btn btn-light btn-sm" onclick="openQuotationModal('${esc(qt.id)}')">Edit</button>
-              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteQuotation('${esc(qt.id)}')">Del</button>` : ''}
+              <button class="btn btn-light btn-sm" onclick="openQuotationModal('${esc(qt.id)}')">Edit</button>
+              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteQuotation('${esc(qt.id)}')">Del</button>
             </div>
           </td>
         </tr>
@@ -1577,37 +1119,14 @@
       requirement
     };
 
-    const actor = actorDisplayName();
     if (editId) {
       const idx = state.enquiries.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.enquiries[idx] = {
-          ...state.enquiries[idx],
-          ...payload,
-          createdBy: state.enquiries[idx].createdBy || actor,
-          updatedBy: actor,
-          updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
-        };
-      }
-      recordActivityLog('updated enquiry', 'Enquiry', editId, `${company} (${status})`);
+      if (idx !== -1) state.enquiries[idx] = { ...state.enquiries[idx], ...payload };
       showToast(`Enquiry ${editId} updated.`);
     } else {
-      let nextNum = getEnquiryNextSeq();
-      let newId = formatEnquiryId(getEnquiryPrefix(), nextNum);
-      while (state.enquiries.some(x => x.id === newId)) {
-        nextNum += 1;
-        newId = formatEnquiryId(getEnquiryPrefix(), nextNum);
-      }
-      state.company.enquiryNextSeq = nextNum + 1;
-      state.enquiries.unshift({
-        id: newId,
-        date: todayISO(),
-        ...payload,
-        createdBy: actor,
-        updatedBy: actor,
-        updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
-      });
-      recordActivityLog('created enquiry', 'Enquiry', newId, `${company} — ${fmtMoney(payload.estValue)}`);
+      const nextNum = 1001 + state.enquiries.length + Math.floor(Math.random() * 10);
+      const newId = 'ENQ-' + nextNum;
+      state.enquiries.unshift({ id: newId, date: todayISO(), ...payload });
       showToast(`Enquiry ${newId} created.`);
     }
     closeModal('enquiryModal');
@@ -1617,7 +1136,6 @@
   function deleteEnquiry(id) {
     if (!confirm(`Delete enquiry ${id}?`)) return;
     state.enquiries = state.enquiries.filter(x => x.id !== id);
-    recordActivityLog('deleted enquiry', 'Enquiry', id);
     persistState();
     showToast(`Enquiry ${id} deleted.`);
   }
@@ -1755,38 +1273,14 @@
       items
     };
 
-    const actor = actorDisplayName();
-    let finalQuoteId = editId;
     if (editId) {
       const idx = state.quotations.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.quotations[idx] = {
-          ...state.quotations[idx],
-          ...payload,
-          createdBy: state.quotations[idx].createdBy || actor,
-          updatedBy: actor,
-          updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
-        };
-      }
-      recordActivityLog('updated quotation', 'Quotation', editId, `${company} (${status})`);
+      if (idx !== -1) state.quotations[idx] = { ...state.quotations[idx], ...payload };
       showToast(`Quotation ${editId} updated.`);
     } else {
-      let nextQtSeq = getQuotationNextSeq();
-      finalQuoteId = formatQuotationId(getQuotationPrefix(), nextQtSeq);
-      while (state.quotations.some(x => x.id === finalQuoteId)) {
-        nextQtSeq += 1;
-        finalQuoteId = formatQuotationId(getQuotationPrefix(), nextQtSeq);
-      }
-      state.company.quotationNextSeq = nextQtSeq + 1;
-      state.quotations.unshift({
-        id: finalQuoteId,
-        ...payload,
-        createdBy: actor,
-        updatedBy: actor,
-        updatedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
-      });
-      recordActivityLog('created quotation', 'Quotation', finalQuoteId, `${company} (${status})`);
-      showToast(`Quotation ${finalQuoteId} created.`);
+      const newId = `QT-${new Date().getFullYear()}-${String(state.quotations.length + 1).padStart(3, '0')}`;
+      state.quotations.unshift({ id: newId, ...payload });
+      showToast(`Quotation ${newId} created.`);
     }
 
     // Sync linked enquiry status automatically
@@ -1806,7 +1300,6 @@
   function deleteQuotation(id) {
     if (!confirm(`Delete quotation ${id}?`)) return;
     state.quotations = state.quotations.filter(x => x.id !== id);
-    recordActivityLog('deleted quotation', 'Quotation', id);
     persistState();
     showToast(`Quotation ${id} deleted.`);
   }
@@ -1956,70 +1449,6 @@
     updateProfileLogoPreview();
   }
 
-  function switchProfileTab(tab) {
-    const isDetails = tab === 'details';
-    document.getElementById('profTabDetailsBtn').classList.toggle('active', isDetails);
-    document.getElementById('profTabPrefixesBtn').classList.toggle('active', !isDetails);
-    document.getElementById('profTabDetails').style.display = isDetails ? 'block' : 'none';
-    document.getElementById('profTabPrefixes').style.display = isDetails ? 'none' : 'block';
-    if (!isDetails) updatePrefixSamples();
-  }
-
-  function getEnquiryPrefix() {
-    return (state.company && state.company.enquiryPrefix) || 'ENQ-';
-  }
-
-  function getQuotationPrefix() {
-    return (state.company && state.company.quotationPrefix) || `QT-${new Date().getFullYear()}-`;
-  }
-
-  function getEnquiryNextSeq() {
-    const fallback = 1001 + (state.enquiries ? state.enquiries.length : 0);
-    const val = parseInt(state.company && state.company.enquiryNextSeq, 10);
-    return Number.isFinite(val) && val > 0 ? val : fallback;
-  }
-
-  function getEnquiryPadWidth() {
-    const val = parseInt(state.company && state.company.enquiryPadWidth, 10);
-    return Number.isFinite(val) && val >= 1 && val <= 8 ? val : 1;
-  }
-
-  function getQuotationNextSeq() {
-    const fallback = (state.quotations ? state.quotations.length : 0) + 1;
-    const val = parseInt(state.company && state.company.quotationNextSeq, 10);
-    return Number.isFinite(val) && val > 0 ? val : fallback;
-  }
-
-  function getQuotationPadWidth() {
-    const val = parseInt(state.company && state.company.quotationPadWidth, 10);
-    return Number.isFinite(val) && val >= 1 && val <= 8 ? val : 3;
-  }
-
-  function formatEnquiryId(prefix, seqNum, padWidth = getEnquiryPadWidth()) {
-    return `${prefix}${String(seqNum).padStart(padWidth, '0')}`;
-  }
-
-  function formatQuotationId(prefix, seqNum, padWidth = getQuotationPadWidth()) {
-    return `${prefix}${String(seqNum).padStart(padWidth, '0')}`;
-  }
-
-  function updatePrefixSamples() {
-    const enqPfx = (document.getElementById('profEnqPrefix').value || '').trim() || 'ENQ-';
-    const qtPfx = (document.getElementById('profQtPrefix').value || '').trim() || `QT-${new Date().getFullYear()}-`;
-    const enqSeqInput = parseInt(document.getElementById('profEnqStartSeq').value, 10);
-    const qtSeqInput = parseInt(document.getElementById('profQtStartSeq').value, 10);
-    const enqPadInput = parseInt(document.getElementById('profEnqPadWidth').value, 10);
-    const qtPadInput = parseInt(document.getElementById('profQtPadWidth').value, 10);
-    const nextEnqNum = Number.isFinite(enqSeqInput) && enqSeqInput > 0 ? enqSeqInput : getEnquiryNextSeq();
-    const nextQtNum = Number.isFinite(qtSeqInput) && qtSeqInput > 0 ? qtSeqInput : getQuotationNextSeq();
-    const enqPadWidth = Number.isFinite(enqPadInput) && enqPadInput >= 1 && enqPadInput <= 8 ? enqPadInput : getEnquiryPadWidth();
-    const qtPadWidth = Number.isFinite(qtPadInput) && qtPadInput >= 1 && qtPadInput <= 8 ? qtPadInput : getQuotationPadWidth();
-    const sEnq = document.getElementById('sampleEnqId');
-    const sQt = document.getElementById('sampleQtId');
-    if (sEnq) sEnq.textContent = formatEnquiryId(enqPfx, nextEnqNum, enqPadWidth);
-    if (sQt) sQt.textContent = formatQuotationId(qtPfx, nextQtNum, qtPadWidth);
-  }
-
   function openProfileModal() {
     document.getElementById('profName').value = state.company.name || '';
     document.getElementById('profTagline').value = state.company.tagline || '';
@@ -2027,28 +1456,14 @@
     document.getElementById('profPhone').value = state.company.phone || '';
     document.getElementById('profTaxId').value = state.company.taxId || '';
     document.getElementById('profAddress').value = state.company.address || '';
-    document.getElementById('profEnqPrefix').value = getEnquiryPrefix();
-    document.getElementById('profQtPrefix').value = getQuotationPrefix();
-    document.getElementById('profEnqStartSeq').value = getEnquiryNextSeq();
-    document.getElementById('profEnqPadWidth').value = String(getEnquiryPadWidth());
-    document.getElementById('profQtStartSeq').value = getQuotationNextSeq();
-    document.getElementById('profQtPadWidth').value = String(getQuotationPadWidth());
     tempLogoDataUrl = state.company.logoDataUrl || '';
     const input = document.getElementById('profLogoInput');
     if (input) input.value = '';
     updateProfileLogoPreview();
-    updatePrefixSamples();
-    switchProfileTab('details');
     openModal('profileModal');
   }
 
   function saveProfile() {
-    const rawEnqPfx = (document.getElementById('profEnqPrefix').value || '').trim();
-    const rawQtPfx = (document.getElementById('profQtPrefix').value || '').trim();
-    const rawEnqSeq = parseInt(document.getElementById('profEnqStartSeq').value, 10);
-    const rawEnqPad = parseInt(document.getElementById('profEnqPadWidth').value, 10);
-    const rawQtSeq = parseInt(document.getElementById('profQtStartSeq').value, 10);
-    const rawQtPad = parseInt(document.getElementById('profQtPadWidth').value, 10);
     state.company = {
       name: document.getElementById('profName').value.trim() || 'Max Interconnect',
       tagline: document.getElementById('profTagline').value.trim(),
@@ -2056,308 +1471,11 @@
       phone: document.getElementById('profPhone').value.trim(),
       taxId: document.getElementById('profTaxId').value.trim(),
       address: document.getElementById('profAddress').value.trim(),
-      logoDataUrl: tempLogoDataUrl,
-      enquiryPrefix: rawEnqPfx || 'ENQ-',
-      quotationPrefix: rawQtPfx || `QT-${new Date().getFullYear()}-`,
-      enquiryNextSeq: Number.isFinite(rawEnqSeq) && rawEnqSeq > 0 ? rawEnqSeq : getEnquiryNextSeq(),
-      enquiryPadWidth: Number.isFinite(rawEnqPad) && rawEnqPad >= 1 && rawEnqPad <= 8 ? rawEnqPad : getEnquiryPadWidth(),
-      quotationNextSeq: Number.isFinite(rawQtSeq) && rawQtSeq > 0 ? rawQtSeq : getQuotationNextSeq(),
-      quotationPadWidth: Number.isFinite(rawQtPad) && rawQtPad >= 1 && rawQtPad <= 8 ? rawQtPad : getQuotationPadWidth()
+      logoDataUrl: tempLogoDataUrl
     };
-    recordActivityLog('updated company profile', 'Company Profile', state.company.name);
     closeModal('profileModal');
     persistState();
-    showToast('Company profile & numbering settings saved.');
-  }
-
-  /* Customer Database CRUD */
-  function getNextCustomerId() {
-    const existing = Array.isArray(state.customers) ? state.customers : [];
-    let num = 101 + existing.length;
-    let candidate = `CUST-${num}`;
-    while (existing.some(c => c.id === candidate)) {
-      num += 1;
-      candidate = `CUST-${num}`;
-    }
-    return candidate;
-  }
-
-  function renderCustomers() {
-    const tbody = document.getElementById('customersTbody');
-    if (!tbody) return;
-    const list = Array.isArray(state.customers) ? state.customers : [];
-    const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
-    const seg = document.getElementById('custCategoryFilter')?.value || 'ALL';
-    const st = document.getElementById('custStatusFilter')?.value || 'ALL';
-
-    const filtered = list.filter(c => {
-      if (seg !== 'ALL' && (c.segment || 'General') !== seg) return false;
-      if (st !== 'ALL' && (c.status || 'Active') !== st) return false;
-      if (q) {
-        const hay = `${c.id} ${c.company} ${c.contactName} ${c.email || ''} ${c.phone || ''} ${c.taxId || ''} ${c.address || ''} ${c.segment || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:28px;">No matching customer records found.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = filtered.map(c => {
-      const statusVal = c.status || 'Active';
-      const badgeCls = statusVal === 'Active' ? 'b-won' : (statusVal === 'Prospect' ? 'b-quoted' : 'b-lost');
-      return `
-        <tr>
-          <td><strong>${esc(c.id)}</strong></td>
-          <td>
-            <div style="font-weight:600;">${esc(c.company)}</div>
-            ${c.address ? `<div style="font-size:12px;color:var(--muted);max-width:240px;">${esc(c.address)}</div>` : ''}
-            <div class="audit-meta">By ${esc(c.updatedBy || c.createdBy || 'System')}${c.updatedAt ? ' • ' + esc(c.updatedAt) : ''}</div>
-          </td>
-          <td>
-            <div style="font-weight:600;">${esc(c.contactName)}</div>
-            ${c.designation ? `<div style="font-size:12px;color:var(--muted);">${esc(c.designation)}</div>` : ''}
-          </td>
-          <td>
-            <div style="font-size:12px;">${esc(c.phone || '-')}</div>
-            <div style="font-size:12px;color:var(--muted);">${esc(c.email || '-')}</div>
-          </td>
-          <td><span class="badge b-draft">${esc(c.segment || 'General')}</span></td>
-          <td><code>${esc(c.taxId || '-')}</code></td>
-          <td style="font-size:12px;">${esc(c.paymentTerms || '-')}</td>
-          <td><span class="badge ${badgeCls}">${esc(statusVal)}</span></td>
-          <td>
-            <div class="actions-cell">
-              ${canEditData() ? `<button class="btn btn-success btn-sm" onclick="createEnquiryFromCustomer('${esc(c.id)}')" title="Create Enquiry for Customer">+ Enq</button>
-              <button class="btn btn-light btn-sm" onclick="openCustomerModal('${esc(c.id)}')">Edit</button>
-              <button class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteCustomer('${esc(c.id)}')">Del</button>` : '<span style="font-size:12px;color:var(--muted);">View only</span>'}
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-    renderCustomerQuotationSummary();
-  }
-
-  function buildCustomerQuotationSummaryRows() {
-    const customers = Array.isArray(state.customers) ? state.customers : [];
-    const quotes = Array.isArray(state.quotations) ? state.quotations : [];
-    const map = new Map();
-
-    const ensureRow = (companyName, custId = '') => {
-      const key = String(companyName || 'Unnamed Customer').trim().toLowerCase();
-      if (!map.has(key)) {
-        map.set(key, {
-          customerId: custId,
-          company: String(companyName || 'Unnamed Customer').trim(),
-          totalQuotes: 0,
-          draft: 0,
-          sent: 0,
-          accepted: 0,
-          rejectedExpired: 0,
-          quotedValue: 0,
-          acceptedValue: 0
-        });
-      } else if (custId && !map.get(key).customerId) {
-        map.get(key).customerId = custId;
-      }
-      return map.get(key);
-    };
-
-    customers.forEach(c => ensureRow(c.company, c.id));
-
-    quotes.forEach(qt => {
-      const matchedCust = customers.find(c => String(c.company || '').trim().toLowerCase() === String(qt.company || '').trim().toLowerCase());
-      const row = ensureRow(qt.company, matchedCust ? matchedCust.id : '');
-      const fin = calcQuoteFinancials(qt);
-      row.totalQuotes += 1;
-      row.quotedValue += fin.grandTotal;
-      if (qt.status === 'Draft') row.draft += 1;
-      else if (qt.status === 'Sent') row.sent += 1;
-      else if (qt.status === 'Accepted') {
-        row.accepted += 1;
-        row.acceptedValue += fin.grandTotal;
-      } else if (qt.status === 'Rejected' || qt.status === 'Expired') {
-        row.rejectedExpired += 1;
-      }
-    });
-
-    return Array.from(map.values()).sort((a, b) => b.quotedValue - a.quotedValue || b.totalQuotes - a.totalQuotes);
-  }
-
-  function renderCustomerQuotationSummary() {
-    const tbody = document.getElementById('custQuoteSummaryTbody');
-    const meta = document.getElementById('custQuoteSummaryMeta');
-    if (!tbody) return;
-    const rows = buildCustomerQuotationSummaryRows();
-    const totalQuoted = rows.reduce((s, r) => s + r.quotedValue, 0);
-    const totalAccepted = rows.reduce((s, r) => s + r.acceptedValue, 0);
-    const totalCount = rows.reduce((s, r) => s + r.totalQuotes, 0);
-    if (meta) {
-      meta.textContent = `${rows.length} Customers • ${totalCount} Quotes • Total Quoted: ${fmtMoney(totalQuoted)} • Accepted: ${fmtMoney(totalAccepted)}`;
-    }
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px;">No customer quotation data available.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = rows.map(r => {
-      const decided = r.accepted + r.rejectedExpired;
-      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : (r.totalQuotes > 0 ? '0.0%' : '—');
-      return `
-        <tr>
-          <td>
-            <div style="font-weight:600;">${esc(r.company)}</div>
-            ${r.customerId ? `<div style="font-size:11px;color:var(--muted);">${esc(r.customerId)}</div>` : ''}
-          </td>
-          <td><strong>${r.totalQuotes}</strong></td>
-          <td>${r.draft}</td>
-          <td>${r.sent}</td>
-          <td><span class="badge b-won">${r.accepted}</span></td>
-          <td>${r.rejectedExpired}</td>
-          <td style="font-weight:600;">${fmtMoney(r.quotedValue)}</td>
-          <td style="font-weight:700;color:var(--success);">${fmtMoney(r.acceptedValue)}</td>
-          <td>${winRate}</td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  function exportCustomerQuoteSummaryCSV() {
-    const rows = buildCustomerQuotationSummaryRows();
-    const csvRows = [
-      ['Customer ID', 'Company', 'Total Quotes', 'Draft', 'Sent', 'Accepted', 'Rejected / Expired', 'Quoted Value', 'Accepted Value', 'Win Rate']
-    ];
-    rows.forEach(r => {
-      const decided = r.accepted + r.rejectedExpired;
-      const winRate = decided > 0 ? ((r.accepted / decided) * 100).toFixed(1) + '%' : '0.0%';
-      csvRows.push([
-        r.customerId || '',
-        r.company,
-        r.totalQuotes,
-        r.draft,
-        r.sent,
-        r.accepted,
-        r.rejectedExpired,
-        r.quotedValue.toFixed(2),
-        r.acceptedValue.toFixed(2),
-        winRate
-      ]);
-    });
-    const csv = csvRows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
-    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `max_interconnect_customer_quote_summary_${todayISO()}.csv`);
-  }
-
-  function openCustomerModal(editId = '') {
-    document.getElementById('custEditId').value = editId;
-    if (editId) {
-      const c = (state.customers || []).find(x => x.id === editId);
-      if (!c) return;
-      document.getElementById('custModalTitle').textContent = `Edit Customer (${c.id})`;
-      document.getElementById('custCompany').value = c.company || '';
-      document.getElementById('custContactName').value = c.contactName || '';
-      document.getElementById('custDesignation').value = c.designation || '';
-      document.getElementById('custEmail').value = c.email || '';
-      document.getElementById('custPhone').value = c.phone || '';
-      document.getElementById('custSegment').value = c.segment || 'General';
-      document.getElementById('custTaxId').value = c.taxId || '';
-      document.getElementById('custPaymentTerms').value = c.paymentTerms || '';
-      document.getElementById('custStatus').value = c.status || 'Active';
-      document.getElementById('custAddress').value = c.address || '';
-      document.getElementById('custNotes').value = c.notes || '';
-    } else {
-      document.getElementById('custModalTitle').textContent = 'Add Customer to Database';
-      document.getElementById('custCompany').value = '';
-      document.getElementById('custContactName').value = '';
-      document.getElementById('custDesignation').value = '';
-      document.getElementById('custEmail').value = '';
-      document.getElementById('custPhone').value = '';
-      document.getElementById('custSegment').value = 'EV & Mobility';
-      document.getElementById('custTaxId').value = '';
-      document.getElementById('custPaymentTerms').value = 'Net 30 Days';
-      document.getElementById('custStatus').value = 'Active';
-      document.getElementById('custAddress').value = '';
-      document.getElementById('custNotes').value = '';
-    }
-    openModal('customerModal');
-  }
-
-  function saveCustomer() {
-    const company = document.getElementById('custCompany').value.trim();
-    const contactName = document.getElementById('custContactName').value.trim();
-    if (!company || !contactName) {
-      alert('Please enter both Company / Organization Name and Primary Contact Name.');
-      return;
-    }
-    if (!Array.isArray(state.customers)) state.customers = [];
-    const editId = document.getElementById('custEditId').value;
-    const payload = {
-      company,
-      contactName,
-      designation: document.getElementById('custDesignation').value.trim(),
-      email: document.getElementById('custEmail').value.trim(),
-      phone: document.getElementById('custPhone').value.trim(),
-      segment: document.getElementById('custSegment').value,
-      taxId: document.getElementById('custTaxId').value.trim(),
-      paymentTerms: document.getElementById('custPaymentTerms').value.trim(),
-      status: document.getElementById('custStatus').value,
-      address: document.getElementById('custAddress').value.trim(),
-      notes: document.getElementById('custNotes').value.trim()
-    };
-
-    const actor = actorDisplayName();
-    const stamp = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-    if (editId) {
-      const idx = state.customers.findIndex(x => x.id === editId);
-      if (idx !== -1) {
-        state.customers[idx] = {
-          ...state.customers[idx],
-          ...payload,
-          createdBy: state.customers[idx].createdBy || actor,
-          updatedBy: actor,
-          updatedAt: stamp
-        };
-      }
-      recordActivityLog('updated customer', 'Customer', editId, `${company} (${payload.status})`);
-      showToast(`Customer ${editId} updated.`);
-    } else {
-      const newId = getNextCustomerId();
-      state.customers.unshift({
-        id: newId,
-        ...payload,
-        createdBy: actor,
-        updatedBy: actor,
-        updatedAt: stamp
-      });
-      recordActivityLog('added customer', 'Customer', newId, `${company} (${contactName})`);
-      showToast(`Customer ${newId} saved to database.`);
-    }
-    closeModal('customerModal');
-    persistState();
-  }
-
-  function deleteCustomer(id) {
-    if (!confirm(`Remove customer ${id} from database?`)) return;
-    state.customers = (state.customers || []).filter(x => x.id !== id);
-    recordActivityLog('deleted customer', 'Customer', id);
-    persistState();
-    showToast(`Customer ${id} deleted.`);
-  }
-
-  function createEnquiryFromCustomer(custId) {
-    const c = (state.customers || []).find(x => x.id === custId);
-    if (!c) return;
-    switchTab('enquiries');
-    openEnquiryModal();
-    document.getElementById('enqClientName').value = c.contactName || '';
-    document.getElementById('enqCompany').value = c.company || '';
-    document.getElementById('enqEmail').value = c.email || '';
-    document.getElementById('enqPhone').value = c.phone || '';
-    if (c.notes) {
-      document.getElementById('enqRequirement').value = c.notes;
-    }
+    showToast('Company profile & logo saved.');
   }
 
   /* Exports */
@@ -2373,14 +1491,10 @@
       filename = `max_interconnect_enquiries_${todayISO()}.csv`;
       rows.push(['ID', 'Date', 'Client Name', 'Company', 'Email', 'Phone', 'Source', 'Priority', 'Est Value', 'Follow Up', 'Status', 'Requirement']);
       state.enquiries.forEach(e => rows.push([e.id, e.date, e.clientName, e.company, e.email, e.phone, e.source, e.priority, e.estValue, e.followUp, e.status, e.requirement]));
-    } else if (activeTab === 'quotations') {
+    } else {
       filename = `max_interconnect_quotations_${todayISO()}.csv`;
       rows.push(['Quote #', 'Enquiry ID', 'Client Name', 'Company', 'Issue Date', 'Valid Until', 'Status', 'Grand Total']);
       state.quotations.forEach(q => rows.push([q.id, q.enquiryId, q.clientName, q.company, q.issueDate, q.validUntil, q.status, calcQuoteFinancials(q).grandTotal.toFixed(2)]));
-    } else {
-      filename = `max_interconnect_customers_${todayISO()}.csv`;
-      rows.push(['Customer ID', 'Company', 'Contact Name', 'Designation', 'Email', 'Phone', 'Segment', 'GSTIN / Tax ID', 'Payment Terms', 'Status', 'Address', 'Notes']);
-      (state.customers || []).forEach(c => rows.push([c.id, c.company, c.contactName, c.designation || '', c.email || '', c.phone || '', c.segment || 'General', c.taxId || '', c.paymentTerms || '', c.status || 'Active', c.address || '', c.notes || '']));
     }
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), filename);
@@ -2793,349 +1907,6 @@
     }
   }
 
-
-  /* User Management, Login Credentials & Role Access */
-  const SESSION_KEY = 'max_interconnect_active_session_v1';
-  let currentSessionUser = null;
-
-  async function hashCredential(password, salt = 'max-interconnect-v1') {
-    const raw = `${salt}:${String(password || '')}`;
-    if (window.crypto && window.crypto.subtle) {
-      const buf = new TextEncoder().encode(raw);
-      const digest = await window.crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    let h = 2166136261;
-    for (let i = 0; i < raw.length; i++) {
-      h ^= raw.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return 'fnv1a_' + (h >>> 0).toString(16);
-  }
-
-  async function ensureDefaultUsersInitialized() {
-    if (!Array.isArray(state.users) || state.users.length === 0) {
-      const adminHash = await hashCredential('Max@1234');
-      const salesHash = await hashCredential('Sales@1234');
-      state.users = [
-        {
-          id: 'USR-001',
-          fullName: 'System Administrator',
-          username: 'admin',
-          role: 'Admin',
-          active: true,
-          passwordHash: adminHash,
-          lastLogin: ''
-        },
-        {
-          id: 'USR-002',
-          fullName: 'Sales Coordinator',
-          username: 'sales',
-          role: 'Sales',
-          active: true,
-          passwordHash: salesHash,
-          lastLogin: ''
-        }
-      ];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-  }
-
-  function currentUserRole() {
-    return (currentSessionUser && currentSessionUser.role) || 'Admin';
-  }
-
-  function canEditData() {
-    return currentUserRole() === 'Admin' || currentUserRole() === 'Sales';
-  }
-
-  function isAdminUser() {
-    return currentUserRole() === 'Admin';
-  }
-
-  function applyRolePermissionsUI() {
-    const editable = canEditData();
-    const admin = isAdminUser();
-    const primaryBtn = document.getElementById('primaryNewBtn');
-    if (primaryBtn) primaryBtn.style.display = editable ? 'inline-flex' : 'none';
-    const usersBtn = document.getElementById('usersAccessBtn');
-    if (usersBtn) usersBtn.style.display = admin ? 'inline-flex' : 'none';
-
-    const pill = document.getElementById('activeUserPill');
-    const label = document.getElementById('activeUserLabel');
-    if (pill && label) {
-      if (currentSessionUser) {
-        pill.style.display = 'inline-flex';
-        label.textContent = `${currentSessionUser.username} (${currentSessionUser.role})`;
-      } else {
-        pill.style.display = 'none';
-      }
-    }
-  }
-
-  function renderLoginBranding() {
-    const cName = state.company.name || 'Max Interconnect';
-    const titleEl = document.getElementById('loginCompanyTitle');
-    const logoEl = document.getElementById('loginLogoBox');
-    if (titleEl) titleEl.textContent = cName;
-    if (logoEl) {
-      if (state.company.logoDataUrl) {
-        logoEl.innerHTML = `<img src="${state.company.logoDataUrl}" alt="${esc(cName)} Logo">`;
-      } else {
-        logoEl.textContent = getCompanyInitials(cName);
-      }
-    }
-  }
-
-  function showLoginScreen() {
-    renderLoginBranding();
-    document.getElementById('loginErrorMsg').style.display = 'none';
-    document.getElementById('loginPassword').value = '';
-    document.getElementById('loginOverlay').classList.add('active');
-  }
-
-  function hideLoginScreen() {
-    document.getElementById('loginOverlay').classList.remove('active');
-  }
-
-  async function handleLoginSubmit(event) {
-    event.preventDefault();
-    await ensureDefaultUsersInitialized();
-    const usernameInput = document.getElementById('loginUsername').value.trim().toLowerCase();
-    const passwordInput = document.getElementById('loginPassword').value;
-    const errBox = document.getElementById('loginErrorMsg');
-
-    const user = (state.users || []).find(u => String(u.username || '').toLowerCase() === usernameInput);
-    if (!user || user.active === false) {
-      errBox.textContent = !user ? 'Invalid username or password.' : 'This user account is disabled. Contact an administrator.';
-      errBox.style.display = 'block';
-      return;
-    }
-
-    const inputHash = await hashCredential(passwordInput);
-    if (user.passwordHash !== inputHash) {
-      errBox.textContent = 'Invalid username or password.';
-      errBox.style.display = 'block';
-      return;
-    }
-
-    user.lastLogin = new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-    currentSessionUser = {
-      id: user.id,
-      fullName: user.fullName,
-      username: user.username,
-      role: user.role
-    };
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSessionUser));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    errBox.style.display = 'none';
-    hideLoginScreen();
-    applyRolePermissionsUI();
-    refreshAllUI();
-    showToast(`Signed in as ${user.fullName} (${user.role})`);
-  }
-
-  function logoutUser() {
-    currentSessionUser = null;
-    sessionStorage.removeItem(SESSION_KEY);
-    showLoginScreen();
-    showToast('Signed out.');
-  }
-
-  function openUsersModal() {
-    if (!isAdminUser()) {
-      alert('Only Admin users can manage user accounts and credentials.');
-      return;
-    }
-    resetUserForm();
-    renderUsersTable();
-    renderActivityLog();
-    openModal('usersModal');
-  }
-
-  function resetUserForm() {
-    document.getElementById('editUserId').value = '';
-    document.getElementById('userFormTitle').textContent = 'Add New User Account';
-    document.getElementById('usrFullName').value = '';
-    document.getElementById('usrUsername').value = '';
-    document.getElementById('usrRole').value = 'Sales';
-    document.getElementById('usrActive').value = 'true';
-    document.getElementById('usrPassword').value = '';
-    document.getElementById('usrPasswordLabel').textContent = 'Password *';
-  }
-
-  function editUserAccount(userId) {
-    const u = (state.users || []).find(x => x.id === userId);
-    if (!u) return;
-    document.getElementById('editUserId').value = u.id;
-    document.getElementById('userFormTitle').textContent = `Edit User (${u.username})`;
-    document.getElementById('usrFullName').value = u.fullName || '';
-    document.getElementById('usrUsername').value = u.username || '';
-    document.getElementById('usrRole').value = u.role || 'Sales';
-    document.getElementById('usrActive').value = u.active === false ? 'false' : 'true';
-    document.getElementById('usrPassword').value = '';
-    document.getElementById('usrPasswordLabel').textContent = 'New Password (leave blank to keep existing)';
-  }
-
-  async function saveUserAccount() {
-    if (!isAdminUser()) return;
-    await ensureDefaultUsersInitialized();
-    const editId = document.getElementById('editUserId').value;
-    const fullName = document.getElementById('usrFullName').value.trim();
-    const username = document.getElementById('usrUsername').value.trim();
-    const role = document.getElementById('usrRole').value;
-    const active = document.getElementById('usrActive').value === 'true';
-    const password = document.getElementById('usrPassword').value;
-
-    if (!fullName || !username) {
-      alert('Please enter both Full Name and Username.');
-      return;
-    }
-    if (!/^[a-zA-Z0-9._@-]{3,40}$/.test(username)) {
-      alert('Username should be 3–40 characters using letters, numbers, dots, underscores, hyphens, or @.');
-      return;
-    }
-
-    const duplicate = state.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.id !== editId);
-    if (duplicate) {
-      alert(`Username "${username}" is already in use.`);
-      return;
-    }
-
-    if (editId) {
-      const idx = state.users.findIndex(u => u.id === editId);
-      if (idx === -1) return;
-      if (password && password.length < 6) {
-        alert('New password must be at least 6 characters.');
-        return;
-      }
-      const updated = {
-        ...state.users[idx],
-        fullName,
-        username,
-        role,
-        active
-      };
-      if (password) {
-        updated.passwordHash = await hashCredential(password);
-      }
-      state.users[idx] = updated;
-      if (currentSessionUser && currentSessionUser.id === editId) {
-        currentSessionUser = { id: updated.id, fullName: updated.fullName, username: updated.username, role: updated.role };
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentSessionUser));
-        applyRolePermissionsUI();
-      }
-      showToast(`User ${username} updated.`);
-    } else {
-      if (!password || password.length < 6) {
-        alert('Please enter a password of at least 6 characters for the new user.');
-        return;
-      }
-      const nextNum = 100 + state.users.length + 1;
-      const newUser = {
-        id: 'USR-' + nextNum,
-        fullName,
-        username,
-        role,
-        active,
-        passwordHash: await hashCredential(password),
-        lastLogin: ''
-      };
-      state.users.push(newUser);
-      showToast(`User account "${username}" created.`);
-    }
-
-    resetUserForm();
-    renderUsersTable();
-    persistState();
-  }
-
-  function deleteUserAccount(userId) {
-    if (!isAdminUser()) return;
-    const target = (state.users || []).find(u => u.id === userId);
-    if (!target) return;
-    if (currentSessionUser && currentSessionUser.id === userId) {
-      alert('You cannot delete the account you are currently signed in with.');
-      return;
-    }
-    const activeAdmins = (state.users || []).filter(u => u.role === 'Admin' && u.active !== false);
-    if (target.role === 'Admin' && target.active !== false && activeAdmins.length <= 1) {
-      alert('At least one active Admin account must remain.');
-      return;
-    }
-    if (!confirm(`Delete user account "${target.username}"?`)) return;
-    state.users = state.users.filter(u => u.id !== userId);
-    renderUsersTable();
-    persistState();
-    showToast(`Deleted user "${target.username}".`);
-  }
-
-  function renderUsersTable() {
-    const tbody = document.getElementById('usersTbody');
-    if (!tbody) return;
-    const list = state.users || [];
-    tbody.innerHTML = list.map(u => {
-      const statusBadge = u.active === false
-        ? '<span class="badge b-lost">Disabled</span>'
-        : '<span class="badge b-won">Active</span>';
-      return `
-        <tr>
-          <td><strong>${esc(u.fullName)}</strong></td>
-          <td><code>${esc(u.username)}</code></td>
-          <td><span class="badge b-contacted">${esc(u.role)}</span></td>
-          <td>${statusBadge}</td>
-          <td style="font-size:12px;color:var(--muted);">${esc(u.lastLogin || 'Never')}</td>
-          <td>
-            <div class="actions-cell">
-              <button type="button" class="btn btn-light btn-sm" onclick="editUserAccount('${esc(u.id)}')">Edit / Reset PW</button>
-              <button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" onclick="deleteUserAccount('${esc(u.id)}')">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-
-  /* Per-User Activity Log & Record Attribution */
-  function actorDisplayName() {
-    if (!currentSessionUser) return 'System';
-    return `${currentSessionUser.fullName || currentSessionUser.username} (@${currentSessionUser.username})`;
-  }
-
-  function recordActivityLog(action, targetType, targetId, detail = '') {
-    if (!Array.isArray(state.activityLogs)) state.activityLogs = [];
-    state.activityLogs.unshift({
-      id: 'LOG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-      timestamp: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }),
-      actor: actorDisplayName(),
-      role: currentUserRole(),
-      action,
-      targetType,
-      targetId,
-      detail
-    });
-    if (state.activityLogs.length > 200) {
-      state.activityLogs = state.activityLogs.slice(0, 200);
-    }
-  }
-
-  function renderActivityLog() {
-    const box = document.getElementById('activityLogList');
-    if (!box) return;
-    const logs = state.activityLogs || [];
-    if (!logs.length) {
-      box.innerHTML = '<div style="color:var(--muted);padding:8px 0;">No activity recorded yet.</div>';
-      return;
-    }
-    box.innerHTML = logs.slice(0, 50).map(l => `
-      <div class="audit-entry">
-        <div><strong>${esc(l.actor)}</strong> <span class="badge b-draft">${esc(l.role)}</span> ${esc(l.action)} <strong>${esc(l.targetId || l.targetType)}</strong></div>
-        <div style="color:var(--muted);font-size:11px;">${esc(l.timestamp)}${l.detail ? ' — ' + esc(l.detail) : ''}</div>
-      </div>
-    `).join('');
-  }
-
   /* Helpers */
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -3157,34 +1928,11 @@
     }
   }
 
-  (async function initApp() {
-    loadLocalState();
-    loadGitHubConfig();
-    await ensureDefaultUsersInitialized();
-    refreshAllUI();
-    updateDriveStatusUI();
-    updateSyncPillDisplay();
-
-    try {
-      const savedSession = sessionStorage.getItem(SESSION_KEY);
-      if (savedSession) {
-        const parsedSess = JSON.parse(savedSession);
-        const matched = (state.users || []).find(u => u.id === parsedSess.id && u.active !== false);
-        if (matched) {
-          currentSessionUser = { id: matched.id, fullName: matched.fullName, username: matched.username, role: matched.role };
-        }
-      }
-    } catch (e) {
-      console.error('Session restore error', e);
-    }
-
-    applyRolePermissionsUI();
-    if (!currentSessionUser) {
-      showLoginScreen();
-    } else {
-      hideLoginScreen();
-    }
-  })();
+  loadLocalState();
+  loadGitHubConfig();
+  refreshAllUI();
+  updateDriveStatusUI();
+  updateSyncPillDisplay();
 </script>
 </body>
 </html>
