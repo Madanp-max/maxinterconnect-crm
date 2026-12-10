@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T17:38:27.603Z",
+  "updatedAt": "2026-12-10T17:40:09.937Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -12,34 +12,59 @@
     "enquiryPrefix": "MI-ENQ",
     "quotationPrefix": "MIQ-202612",
     "customerPrefix": "MI-",
-    "enquiryNextSeq": 1006,
+    "enquiryNextSeq": 1007,
     "enquiryPadWidth": 1,
-    "quotationNextSeq": 4,
+    "quotationNextSeq": 5,
     "quotationPadWidth": 3,
     "customerNextSeq": 105,
     "customerPadWidth": 1
   },
   "enquiries": [
     {
-      "id": "ENQ-1005",
+      "id": "MI-ENQ1006",
       "date": "2026-12-10",
       "customerId": "CUST-101",
       "clientName": "Dhandapani",
       "company": "KONNECTRONICS",
       "email": "dhandapani@konnectronics.in",
       "phone": "+91-80-41440860",
-      "source": "Website",
+      "source": "Email",
       "priority": "Medium",
       "estValue": 0,
       "followUp": "2026-12-12",
       "status": "Quoted",
-      "requirement": "FO cable Assembly - ODVA",
+      "requirement": "FO Cable Assy - ODVA",
       "createdBy": "Madan (@madan)",
       "updatedBy": "Madan (@madan)",
-      "updatedAt": "12/10/26, 11:01 PM"
+      "updatedAt": "12/10/26, 11:09 PM"
     }
   ],
-  "quotations": [],
+  "quotations": [
+    {
+      "id": "MIQ-202612004",
+      "customerId": "CUST-101",
+      "enquiryId": "MI-ENQ1006",
+      "clientName": "Dhandapani",
+      "company": "KONNECTRONICS",
+      "email": "dhandapani@konnectronics.in",
+      "issueDate": "2026-12-10",
+      "validUntil": "2027-01-09",
+      "status": "Draft",
+      "discount": 0,
+      "taxRate": 18,
+      "notes": "Lead time: 2-3 weeks from PO. \nPrices EXW Max Interconnect facility.\nPayment Terms: 100% Advance",
+      "items": [
+        {
+          "desc": "FO Cable Assy - ODVA",
+          "qty": 10,
+          "unitPrice": 11500
+        }
+      ],
+      "createdBy": "Madan (@madan)",
+      "updatedBy": "Madan (@madan)",
+      "updatedAt": "12/10/26, 11:10 PM"
+    }
+  ],
   "customers": [
     {
       "id": "CUST-101",
@@ -89,6 +114,36 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796924409493-950",
+      "timestamp": "12/10/26, 11:10 PM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "created quotation",
+      "targetType": "Quotation",
+      "targetId": "MIQ-202612004",
+      "detail": "KONNECTRONICS (Draft)"
+    },
+    {
+      "id": "LOG-1796924346190-123",
+      "timestamp": "12/10/26, 11:09 PM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "created enquiry",
+      "targetType": "Enquiry",
+      "targetId": "MI-ENQ1006",
+      "detail": "KONNECTRONICS — ₹0.00"
+    },
+    {
+      "id": "LOG-1796924316740-443",
+      "timestamp": "12/10/26, 11:08 PM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "deleted enquiry",
+      "targetType": "Enquiry",
+      "targetId": "ENQ-1005",
+      "detail": ""
+    },
     {
       "id": "LOG-1796924307189-886",
       "timestamp": "12/10/26, 11:08 PM",
