@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T17:00:22.899Z",
+  "updatedAt": "2026-12-10T17:04:20.343Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -21,59 +21,20 @@
   "customers": [
     {
       "id": "CUST-101",
-      "company": "VoltEdge Mobility Ltd",
-      "contactName": "Vikramaditya Rao",
-      "designation": "Head of Powertrain Sourcing",
-      "email": "v.rao@voltedge.in",
-      "phone": "+91 98450 11223",
-      "segment": "EV & Mobility",
-      "taxId": "29AABCV9012K1Z2",
-      "paymentTerms": "50% Advance, 50% Prior to Dispatch",
-      "status": "Active",
-      "address": "Plot 18, Bommasandra Industrial Area, Bengaluru, KA 560099",
-      "notes": "Requires PPAP Level 3 documentation and HVIL continuity test reports per harness."
-    },
-    {
-      "id": "CUST-102",
-      "company": "SkyWave Radar Systems",
-      "contactName": "Ananya Deshmukh",
-      "designation": "RF Engineering Lead",
-      "email": "ananya@skywaveradar.com",
-      "phone": "+91 98201 44556",
+      "company": "KONNECTRONICS",
+      "contactName": "Dhandapani",
+      "designation": "",
+      "email": "dhandapani@konnectronics.in",
+      "phone": "+91-80-41440860",
       "segment": "Aerospace & Defense",
-      "taxId": "27AAICS4410M1Z8",
-      "paymentTerms": "Net 30 Days",
+      "taxId": "29AAOFK8789Q1ZR",
+      "paymentTerms": "100% Advance",
       "status": "Active",
-      "address": "MIDC Electronics Zone, Mahape, Navi Mumbai, MH 400710",
-      "notes": "Serialized VNA phase and insertion-loss sweep data required up to 18 GHz."
-    },
-    {
-      "id": "CUST-103",
-      "company": "Kinetix Robotics Pvt Ltd",
-      "contactName": "Karthik Subramanian",
-      "designation": "Hardware Systems Manager",
-      "email": "karthik@kinetixrobo.io",
-      "phone": "+91 99001 77889",
-      "segment": "Industrial & Robotics",
-      "taxId": "33AABCK7721P1Z4",
-      "paymentTerms": "Net 15 Days",
-      "status": "Prospect",
-      "address": "Guindy Industrial Estate, Chennai, TN 600032",
-      "notes": "Evaluating 10M-cycle drag-chain flex rating for M12 & encoder harnesses."
-    },
-    {
-      "id": "CUST-104",
-      "company": "MedPulse Diagnostics",
-      "contactName": "Meera Krishnan",
-      "designation": "Supply Chain Manager",
-      "email": "m.krishnan@medpulse.org",
-      "phone": "+91 97411 33445",
-      "segment": "Medical Devices",
-      "taxId": "29AAICM6104R1Z1",
-      "paymentTerms": "Net 30 Days",
-      "status": "Active",
-      "address": "Electronics City Phase I, Bengaluru, KA 560100",
-      "notes": "ISO 13485 batch traceability and RoHS/REACH declarations mandatory."
+      "address": "4, 2nd Cross , 4th Main 4th Stage, West Of Chord Road, Rajaji Nagar Industrial Town, Bengaluru, Karnataka 560044",
+      "notes": "",
+      "createdBy": "System Administrator (@admin)",
+      "updatedBy": "System Administrator (@admin)",
+      "updatedAt": "12/10/26, 10:34 PM"
     }
   ],
   "users": [
@@ -106,6 +67,66 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796922259915-811",
+      "timestamp": "12/10/26, 10:34 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "added customer",
+      "targetType": "Customer",
+      "targetId": "CUST-101",
+      "detail": "KONNECTRONICS (Dhandapani)"
+    },
+    {
+      "id": "LOG-1796922074603-799",
+      "timestamp": "12/10/26, 10:31 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted customer",
+      "targetType": "Customer",
+      "targetId": "CUST-101",
+      "detail": ""
+    },
+    {
+      "id": "LOG-1796922072763-411",
+      "timestamp": "12/10/26, 10:31 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted customer",
+      "targetType": "Customer",
+      "targetId": "CUST-102",
+      "detail": ""
+    },
+    {
+      "id": "LOG-1796922071234-797",
+      "timestamp": "12/10/26, 10:31 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted customer",
+      "targetType": "Customer",
+      "targetId": "CUST-103",
+      "detail": ""
+    },
+    {
+      "id": "LOG-1796922069515-287",
+      "timestamp": "12/10/26, 10:31 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted customer",
+      "targetType": "Customer",
+      "targetId": "CUST-104",
+      "detail": ""
+    },
+    {
+      "id": "LOG-1796922040667-345",
+      "timestamp": "12/10/26, 10:30 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "updated company profile",
+      "targetType": "Company Profile",
+      "targetId": "MAX INTERCONNECT",
+      "detail": ""
+    },
     {
       "id": "LOG-1796922022323-526",
       "timestamp": "12/10/26, 10:30 PM",
