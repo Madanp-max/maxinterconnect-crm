@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T18:16:45.052Z",
+  "updatedAt": "2026-12-10T19:08:58.183Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -12,7 +12,7 @@
     "enquiryPrefix": "MI-ENQ",
     "quotationPrefix": "MIQ-202612",
     "customerPrefix": "MI-",
-    "enquiryNextSeq": 1009,
+    "enquiryNextSeq": 1010,
     "enquiryPadWidth": 1,
     "quotationNextSeq": 7,
     "quotationPadWidth": 3,
@@ -21,7 +21,7 @@
   },
   "enquiries": [
     {
-      "id": "MI-ENQ1008",
+      "id": "MI-ENQ1009",
       "date": "2026-12-10",
       "customerId": "CUST-101",
       "clientName": "Dhandapani",
@@ -32,11 +32,11 @@
       "priority": "Medium",
       "estValue": 0,
       "followUp": "2026-12-12",
-      "status": "Quoted",
+      "status": "New",
       "requirement": "FO Cable Assy-ODVA",
-      "createdBy": "System Administrator (@admin)",
-      "updatedBy": "System Administrator (@admin)",
-      "updatedAt": "12/10/26, 11:37 PM"
+      "createdBy": "Madan (@madan)",
+      "updatedBy": "Madan (@madan)",
+      "updatedAt": "12/11/26, 12:38 AM"
     }
   ],
   "quotations": [],
@@ -85,10 +85,30 @@
       "role": "Admin",
       "active": true,
       "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
-      "lastLogin": "12/10/26, 11:00 PM"
+      "lastLogin": "12/11/26, 12:37 AM"
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796929737281-928",
+      "timestamp": "12/11/26, 12:38 AM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "created enquiry",
+      "targetType": "Enquiry",
+      "targetId": "MI-ENQ1009",
+      "detail": "KONNECTRONICS — ₹0.00"
+    },
+    {
+      "id": "LOG-1796926608714-697",
+      "timestamp": "12/10/26, 11:46 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "deleted enquiry",
+      "targetType": "Enquiry",
+      "targetId": "MI-ENQ1008",
+      "detail": ""
+    },
     {
       "id": "LOG-1796926604620-425",
       "timestamp": "12/10/26, 11:46 PM",
