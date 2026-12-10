@@ -1,8 +1,8 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T17:00:03.039Z",
+  "updatedAt": "2026-12-10T17:00:22.899Z",
   "company": {
-    "name": "Max Interconnect",
+    "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
     "email": "sales@maxinterconnect.com",
     "phone": "+91 7259444116",
@@ -103,6 +103,18 @@
       "active": true,
       "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
       "lastLogin": ""
+    }
+  ],
+  "activityLogs": [
+    {
+      "id": "LOG-1796922022323-526",
+      "timestamp": "12/10/26, 10:30 PM",
+      "actor": "System Administrator (@admin)",
+      "role": "Admin",
+      "action": "updated company profile",
+      "targetType": "Company Profile",
+      "targetId": "MAX INTERCONNECT",
+      "detail": ""
     }
   ]
 }
