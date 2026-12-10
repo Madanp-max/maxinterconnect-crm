@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T19:08:58.183Z",
+  "updatedAt": "2026-12-10T19:12:53.778Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -14,7 +14,7 @@
     "customerPrefix": "MI-",
     "enquiryNextSeq": 1010,
     "enquiryPadWidth": 1,
-    "quotationNextSeq": 7,
+    "quotationNextSeq": 8,
     "quotationPadWidth": 3,
     "customerNextSeq": 105,
     "customerPadWidth": 1
@@ -32,14 +32,50 @@
       "priority": "Medium",
       "estValue": 0,
       "followUp": "2026-12-12",
-      "status": "New",
+      "status": "Quoted",
       "requirement": "FO Cable Assy-ODVA",
       "createdBy": "Madan (@madan)",
       "updatedBy": "Madan (@madan)",
       "updatedAt": "12/11/26, 12:38 AM"
     }
   ],
-  "quotations": [],
+  "quotations": [
+    {
+      "id": "MIQ-202612007",
+      "customerId": "CUST-101",
+      "enquiryId": "MI-ENQ1009",
+      "clientName": "Dhandapani",
+      "company": "KONNECTRONICS",
+      "email": "dhandapani@konnectronics.in",
+      "address": "4, 2nd Cross , 4th Main 4th Stage, West Of Chord Road, Rajaji Nagar Industrial Town, Bengaluru, Karnataka 560044",
+      "issueDate": "2026-12-10",
+      "validUntil": "2027-01-09",
+      "status": "Draft",
+      "discount": 0,
+      "taxRate": 18,
+      "notes": "Prices EXW Max Interconnect facility.\nPayment Terms: 100% Advance",
+      "items": [
+        {
+          "partNumber": "",
+          "desc": "FO Cable Assy-ODVA",
+          "leadTime": "2-3 Weeks",
+          "uom": "PC",
+          "qty": 10,
+          "unitPrice": 11500
+        }
+      ],
+      "preparedBy": {
+        "id": "USR-103",
+        "fullName": "Madan",
+        "username": "madan",
+        "email": "",
+        "phone": ""
+      },
+      "createdBy": "Madan (@madan)",
+      "updatedBy": "Madan (@madan)",
+      "updatedAt": "12/11/26, 12:39 AM"
+    }
+  ],
   "customers": [
     {
       "id": "CUST-101",
@@ -86,9 +122,30 @@
       "active": true,
       "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
       "lastLogin": "12/11/26, 12:37 AM"
+    },
+    {
+      "id": "USR-104",
+      "fullName": "Prakash",
+      "username": "prakash",
+      "role": "Sales",
+      "active": true,
+      "email": "sales@maxinterconnect.com",
+      "phone": "9686911371",
+      "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
+      "lastLogin": ""
     }
   ],
   "activityLogs": [
+    {
+      "id": "LOG-1796929765928-428",
+      "timestamp": "12/11/26, 12:39 AM",
+      "actor": "Madan (@madan)",
+      "role": "Admin",
+      "action": "created quotation",
+      "targetType": "Quotation",
+      "targetId": "MIQ-202612007",
+      "detail": "KONNECTRONICS (Draft)"
+    },
     {
       "id": "LOG-1796929737281-928",
       "timestamp": "12/11/26, 12:38 AM",
