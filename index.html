@@ -2121,6 +2121,11 @@ Payment Terms: ${matchedCust.paymentTerms}`
       <div class="quote-doc">
         <div class="quote-doc-head">
           <div style="flex:1;padding-right:16px;">
+            <div style="margin-bottom:8px;">
+              ${c.logoDataUrl
+                ? `<img src="${c.logoDataUrl}" alt="${esc(c.name)} Logo" style="max-height:64px;max-width:160px;object-fit:contain;border-radius:6px;">`
+                : `<div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:20px;">${esc(getCompanyInitials(c.name))}</div>`}
+            </div>
             <h2 style="color:var(--primary);font-size:22px;margin-bottom:2px;">${esc(c.name)}</h2>
             <div style="font-size:12px;color:var(--muted);">${esc(c.tagline)}</div>
             <div style="font-size:12px;margin-top:5px;">${esc(c.address)}</div>
@@ -2128,20 +2133,14 @@ Payment Terms: ${matchedCust.paymentTerms}`
               ${c.email ? `Email: ${esc(c.email)}` : ''}${c.phone ? ` | Tel: ${esc(c.phone)}` : ''}${c.taxId ? ` | GSTIN / Tax ID: ${esc(c.taxId)}` : ''}
             </div>
           </div>
-          <div style="text-align:right;flex-shrink:0;">
-            ${c.logoDataUrl
-              ? `<img src="${c.logoDataUrl}" alt="${esc(c.name)} Logo" style="max-height:74px;max-width:170px;object-fit:contain;border-radius:6px;">`
-              : `<div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:22px;">${esc(getCompanyInitials(c.name))}</div>`}
-          </div>
-        </div>
-
-        <div class="quote-doc-subbar">
-          <div style="font-size:18px;font-weight:800;color:var(--primary);letter-spacing:0.4px;">QUOTATION</div>
-          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
-            <span><strong>Quote #:</strong> ${esc(qt.id)}</span>
-            <span><strong>Issue Date:</strong> ${esc(qt.issueDate)}</span>
-            <span><strong>Valid Until:</strong> ${esc(qt.validUntil)}</span>
-            ${qt.enquiryId ? `<span><strong>Ref Enquiry:</strong> ${esc(qt.enquiryId)}</span>` : ''}
+          <div style="text-align:right;flex-shrink:0;min-width:225px;">
+            <div style="font-size:22px;font-weight:800;color:var(--primary);letter-spacing:0.5px;margin-bottom:8px;">QUOTATION</div>
+            <div style="font-size:13px;line-height:1.7;">
+              <div><strong>Quote #:</strong> ${esc(qt.id)}</div>
+              <div><strong>Quote Date:</strong> ${esc(qt.issueDate)}</div>
+              <div><strong>Valid Until:</strong> ${esc(qt.validUntil)}</div>
+              <div><strong>Ref Enquiry:</strong> ${esc(qt.enquiryId || '-')}</div>
+            </div>
           </div>
         </div>
 
