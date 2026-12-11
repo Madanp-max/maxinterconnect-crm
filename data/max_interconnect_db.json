@@ -1,6 +1,6 @@
 {
   "app": "Max Interconnect Sales & Quotation Tracker",
-  "updatedAt": "2026-12-10T19:12:53.778Z",
+  "updatedAt": "2026-12-11T03:21:27.005Z",
   "company": {
     "name": "MAX INTERCONNECT",
     "tagline": "Precision Fiber Optic Interconnect Solutions",
@@ -121,18 +121,18 @@
       "role": "Admin",
       "active": true,
       "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
-      "lastLogin": "12/11/26, 12:37 AM"
+      "lastLogin": "12/11/26, 8:51 AM"
     },
     {
       "id": "USR-104",
       "fullName": "Prakash",
       "username": "prakash",
-      "role": "Sales",
+      "role": "Admin",
       "active": true,
       "email": "sales@maxinterconnect.com",
       "phone": "9686911371",
       "passwordHash": "da8f787155e759a2d178c7173276bd46d69f2545f8839762c73eefd0909e9eda",
-      "lastLogin": ""
+      "lastLogin": "12/11/26, 12:44 AM"
     }
   ],
   "activityLogs": [
